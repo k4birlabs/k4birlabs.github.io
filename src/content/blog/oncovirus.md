@@ -3,7 +3,7 @@ title: "Killing Cancer with Viruses: Oncolytic Virotherapy"
 description: "How engineered viruses are transforming from pathogens into precision cancer therapies through oncolytic virotherapy."
 pubDate: 2026-06-27
 author: "Kabir"
-tags: ['VIROLOGY', 'ONCOLOGY']
+tags: ['VIROLOGY', 'ONCOLOGY', 'VIROTHERAPY']
 ---
 
 # Killing Cancer with Viruses: Oncolytic Virotherapy
