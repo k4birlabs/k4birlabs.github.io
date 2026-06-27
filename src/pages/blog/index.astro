@@ -1,0 +1,353 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Container from '../../components/Container.astro';
+import Glow from '../../components/Glow.astro';
+import Avatar from '../../components/blog/Avatar.astro';
+import PostCard from '../../components/blog/PostCard.astro';
+import TagPill from '../../components/blog/TagPill.astro';
+
+const PAGE_SIZE = 6;
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const [featured, ...rest] = posts;
+
+const featuredDate = featured
+  ? featured.data.pubDate.toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    })
+  : '';
+---
+
+<BaseLayout
+  title="Blog — Kabir"
+  description="Thoughts on medical research, clinical evidence, and the papers I'm reading—written as I learn.
+."
+>
+  <section class="relative overflow-hidden">
+    <Glow class="left-1/2 top-[-220px] h-[440px] w-[780px] -translate-x-1/2" />
+
+    <Container class="relative pb-20 pt-16 sm:pb-28 sm:pt-24">
+      <header class="max-w-2xl">
+        <p class="font-mono text-[13px] uppercase tracking-widest text-fg-3">Blog</p>
+        <h1 class="mt-3 text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
+          A Record of <span class="text-gradient">Learning</span>
+        </h1>
+        <p class="mt-4 max-w-xl text-pretty text-lg leading-relaxed text-fg-2">
+          Thoughts on medical research, clinical evidence, and the papers I'm reading/writing —written as I learn.
+
+        </p>
+      </header>
+
+      <div
+        class="mt-10 flex flex-col gap-3 sm:mt-12 sm:flex-row sm:items-center sm:justify-between"
+        data-blog-toolbar
+      >
+        <label class="relative block w-full sm:max-w-md">
+          <span class="sr-only">Search posts by title</span>
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-fg-3"
+          >
+            ⌕
+          </span>
+          <input
+            type="search"
+            name="q"
+            placeholder="Search by title…"
+            autocomplete="off"
+            spellcheck="false"
+            data-blog-search
+            class="glass w-full rounded-lg border border-line bg-panel py-2.5 pl-9 pr-4 font-mono text-sm text-fg placeholder:text-fg-3 focus-visible:border-line-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          />
+        </label>
+        <p class="font-mono text-[11px] text-fg-3" data-blog-result-count>
+          {posts.length} post{posts.length === 1 ? '' : 's'}
+        </p>
+      </div>
+
+      {
+        featured && (
+          <article
+            data-blog-featured
+            data-post-title={featured.data.title.toLowerCase()}
+            class="group relative mt-8 overflow-hidden rounded-xl border border-line bg-panel p-8 transition-colors duration-200 hover:border-line-2 hover:bg-panel-2 sm:mt-10 sm:p-10"
+          >
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-accent">
+                <span class="inline-block h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_rgb(34_211_238/0.8)]" />
+                Latest
+              </span>
+              {featured.data.tags.map((tag) => (
+                <TagPill>{tag}</TagPill>
+              ))}
+            </div>
+
+            <h2 class="mt-5 max-w-3xl text-balance text-2xl font-semibold leading-tight tracking-tight text-fg sm:text-3xl">
+              <a
+                href={`/blog/${featured.id}/`}
+                class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+              >
+                <span class="absolute inset-0 z-10" aria-hidden="true" />
+                {featured.data.title}
+              </a>
+            </h2>
+
+            <p class="mt-4 max-w-2xl text-pretty leading-relaxed text-fg-2">
+              {featured.data.description}
+            </p>
+
+            <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <Avatar name={featured.data.author} size="md" />
+                <div class="text-[13px] leading-tight">
+                  <p class="text-fg">{featured.data.author}</p>
+                  <p class="mt-0.5 text-fg-3">
+                    {featured.data.authorRole && <span>{featured.data.authorRole} · </span>}
+                    <time datetime={featured.data.pubDate.toISOString()}>{featuredDate}</time>
+                  </p>
+                </div>
+              </div>
+              <p class="flex items-center gap-1.5 text-sm font-medium text-fg-2 transition-colors group-hover:text-fg">
+                Read post
+                <span
+                  aria-hidden="true"
+                  class="transition-transform duration-200 group-hover:translate-x-0.5"
+                >
+                  →
+                </span>
+              </p>
+            </div>
+          </article>
+        )
+      }
+
+      {
+        posts.length > 0 && (
+          <div data-blog-panel>
+            <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-blog-grid>
+              {posts.map((post) => {
+                const isFeatured = post.id === featured?.id;
+                const restIndex = rest.findIndex((entry) => entry.id === post.id);
+                const initiallyHidden = isFeatured || restIndex >= PAGE_SIZE;
+
+                return (
+                  <div
+                    class="blog-post-item"
+                    data-post-item
+                    data-post-featured={isFeatured ? 'true' : 'false'}
+                    data-post-title={post.data.title.toLowerCase()}
+                    hidden={initiallyHidden}
+                  >
+                    <PostCard post={post} />
+                  </div>
+                );
+              })}
+            </div>
+
+            <p
+              class="mt-10 hidden text-center font-mono text-sm text-fg-3"
+              data-blog-empty
+            >
+              No posts match that title.
+            </p>
+
+            <nav
+              class="mt-10 flex flex-wrap items-center justify-center gap-2"
+              aria-label="Blog pagination"
+              data-blog-pagination
+              hidden={rest.length <= PAGE_SIZE}
+            >
+              <button
+                type="button"
+                data-blog-page="prev"
+                class="blog-page-btn rounded-lg border border-line bg-panel px-3 py-1.5 font-mono text-xs text-fg-2 transition-colors hover:border-line-2 hover:text-fg disabled:pointer-events-none disabled:opacity-40"
+              >
+                ← Prev
+              </button>
+              <div class="flex flex-wrap items-center justify-center gap-1" data-blog-page-list />
+              <button
+                type="button"
+                data-blog-page="next"
+                class="blog-page-btn rounded-lg border border-line bg-panel px-3 py-1.5 font-mono text-xs text-fg-2 transition-colors hover:border-line-2 hover:text-fg disabled:pointer-events-none disabled:opacity-40"
+              >
+                Next →
+              </button>
+            </nav>
+          </div>
+        )
+      }
+    </Container>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ PAGE_SIZE }}>
+  function initBlogIndex() {
+    const panel = document.querySelector('[data-blog-panel]');
+    if (!panel || panel.dataset.blogInit === 'true') return;
+    panel.dataset.blogInit = 'true';
+
+    const searchInput = document.querySelector('[data-blog-search]');
+    const featured = document.querySelector('[data-blog-featured]');
+    const items = Array.from(panel.querySelectorAll('[data-post-item]'));
+    const emptyEl = panel.querySelector('[data-blog-empty]');
+    const gridEl = panel.querySelector('[data-blog-grid]');
+    const paginationEl = panel.querySelector('[data-blog-pagination]');
+    const pageListEl = panel.querySelector('[data-blog-page-list]');
+    const prevBtn = panel.querySelector('[data-blog-page="prev"]');
+    const nextBtn = panel.querySelector('[data-blog-page="next"]');
+    const resultCountEl = document.querySelector('[data-blog-result-count]');
+
+    let currentPage = 1;
+    let filteredItems = items;
+
+    const params = new URLSearchParams(window.location.search);
+    const initialQuery = params.get('q') ?? '';
+    const initialPage = Math.max(1, Number.parseInt(params.get('page') ?? '1', 10) || 1);
+
+    if (searchInput instanceof HTMLInputElement && initialQuery) {
+      searchInput.value = initialQuery;
+    }
+
+    function isSearching() {
+      return searchInput instanceof HTMLInputElement && searchInput.value.trim().length > 0;
+    }
+
+    function getFilteredItems() {
+      if (!(searchInput instanceof HTMLInputElement)) return items;
+
+      const query = searchInput.value.trim().toLowerCase();
+      if (!query) {
+        return items.filter((item) => item.dataset.postFeatured !== 'true');
+      }
+
+      return items.filter((item) => item.dataset.postTitle?.includes(query));
+    }
+
+    function syncUrl() {
+      const query = searchInput instanceof HTMLInputElement ? searchInput.value.trim() : '';
+      const url = new URL(window.location.href);
+
+      if (query) url.searchParams.set('q', query);
+      else url.searchParams.delete('q');
+
+      if (currentPage > 1) url.searchParams.set('page', String(currentPage));
+      else url.searchParams.delete('page');
+
+      window.history.replaceState({}, '', url);
+    }
+
+    function renderPageButtons(pageCount) {
+      if (!(pageListEl instanceof HTMLElement)) return;
+      pageListEl.innerHTML = '';
+
+      for (let page = 1; page <= pageCount; page += 1) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.blogPage = String(page);
+        button.textContent = String(page);
+        button.className =
+          'blog-page-btn min-w-[2rem] rounded-lg border px-2.5 py-1.5 font-mono text-xs transition-colors';
+        button.setAttribute('aria-label', `Page ${page}`);
+        button.setAttribute('aria-current', page === currentPage ? 'page' : 'false');
+
+        if (page === currentPage) {
+          button.classList.add('border-accent/40', 'bg-accent/10', 'text-accent');
+        } else {
+          button.classList.add('border-line', 'bg-panel', 'text-fg-2', 'hover:border-line-2', 'hover:text-fg');
+        }
+
+        button.addEventListener('click', () => {
+          currentPage = page;
+          render();
+        });
+
+        pageListEl.appendChild(button);
+      }
+    }
+
+    function render() {
+      filteredItems = getFilteredItems();
+      const searching = isSearching();
+      const total = filteredItems.length;
+      const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+      if (currentPage > pageCount) currentPage = pageCount;
+      if (currentPage < 1) currentPage = 1;
+
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = new Set(filteredItems.slice(start, start + PAGE_SIZE));
+
+      items.forEach((item) => {
+        item.hidden = !pageItems.has(item);
+      });
+
+      if (featured instanceof HTMLElement) {
+        featured.hidden = searching;
+      }
+
+      if (emptyEl instanceof HTMLElement) {
+        emptyEl.classList.toggle('hidden', !searching || total > 0);
+      }
+
+      if (gridEl instanceof HTMLElement) {
+        gridEl.classList.toggle('hidden', total === 0 && searching);
+      }
+
+      if (paginationEl instanceof HTMLElement) {
+        paginationEl.hidden = total <= PAGE_SIZE;
+      }
+
+      if (prevBtn instanceof HTMLButtonElement) {
+        prevBtn.disabled = currentPage <= 1;
+      }
+
+      if (nextBtn instanceof HTMLButtonElement) {
+        nextBtn.disabled = currentPage >= pageCount;
+      }
+
+      if (resultCountEl) {
+        if (searching) {
+          resultCountEl.textContent = `${total} match${total === 1 ? '' : 'es'}`;
+        } else {
+          resultCountEl.textContent = `${items.length} post${items.length === 1 ? '' : 's'}`;
+        }
+      }
+
+      renderPageButtons(pageCount);
+      syncUrl();
+    }
+
+    if (searchInput instanceof HTMLInputElement) {
+      searchInput.addEventListener('input', () => {
+        currentPage = 1;
+        render();
+      });
+    }
+
+    prevBtn?.addEventListener('click', () => {
+      currentPage -= 1;
+      render();
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      currentPage += 1;
+      render();
+    });
+
+    currentPage = initialPage;
+    render();
+  }
+
+  initBlogIndex();
+  document.addEventListener('astro:page-load', initBlogIndex);
+  document.addEventListener('astro:before-swap', () => {
+    document.querySelector('[data-blog-panel]')?.removeAttribute('data-blog-init');
+  });
+</script>

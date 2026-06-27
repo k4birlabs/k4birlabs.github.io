@@ -1,0 +1,140 @@
+---
+import AppearanceMenu from './AppearanceMenu.astro';
+import Button from './Button.astro';
+import Container from './Container.astro';
+import Logo from './Logo.astro';
+
+const links = [{ label: 'Blog', href: '/blog/' }];
+const current = Astro.url.pathname;
+---
+
+<header class="sticky top-0 z-50 border-b border-line bg-ink/70 backdrop-blur-xl" data-nav>
+  <Container>
+    <nav class="flex h-16 items-center justify-between" aria-label="Main">
+      <div class="flex items-center gap-10">
+        <Logo />
+        <ul class="hidden items-center gap-7 md:flex">
+          {
+            links.map(({ label, href }) => (
+              <li>
+                <a
+                  href={href}
+                  aria-current={current.startsWith(href) ? 'page' : undefined}
+                  class:list={[
+                    'text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand',
+                    current.startsWith(href) ? 'text-fg' : 'text-fg-2 hover:text-fg',
+                  ]}
+                >
+                  {label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <AppearanceMenu variant="dropdown" />
+        <Button href="/blog/" variant="primary" size="sm">
+          Writing
+        </Button>
+        <button
+          type="button"
+          data-menu-button
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Menu"
+          class="group -mr-2 inline-flex h-10 w-10 items-center justify-center rounded-lg text-fg-2 transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-brand md:hidden"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            class="group-aria-expanded:hidden"
+            aria-hidden="true"
+          >
+            <path d="M3 5.5h14M3 10h14M3 14.5h14"></path>
+          </svg>
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            class="hidden group-aria-expanded:block"
+            aria-hidden="true"
+          >
+            <path d="m5 5 10 10M15 5 5 15"></path>
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </Container>
+
+  <div
+    id="mobile-menu"
+    data-menu-panel
+    class="invisible absolute inset-x-0 top-full -translate-y-1 border-b border-line bg-ink/95 opacity-0 backdrop-blur-xl transition-[opacity,transform,visibility] duration-200 ease-out data-open:visible data-open:translate-y-0 data-open:opacity-100 motion-reduce:transition-none md:hidden"
+  >
+    <Container class="py-3">
+      <ul>
+        {
+          links.map(({ label, href }) => (
+            <li>
+              <a
+                href={href}
+                aria-current={current.startsWith(href) ? 'page' : undefined}
+                class:list={[
+                  'flex min-h-11 items-center rounded-lg px-2 text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand',
+                  current.startsWith(href) ? 'text-fg' : 'text-fg-2 hover:text-fg',
+                ]}
+              >
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-2 border-t border-line pt-2">
+        <AppearanceMenu variant="details" />
+      </div>
+    </Container>
+  </div>
+</header>
+
+<script>
+  for (const nav of document.querySelectorAll<HTMLElement>('[data-nav]')) {
+    const button = nav.querySelector<HTMLButtonElement>('[data-menu-button]');
+    const panel = nav.querySelector<HTMLElement>('[data-menu-panel]');
+    if (!button || !panel) continue;
+
+    const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+
+    const setOpen = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      panel.toggleAttribute('data-open', open);
+    };
+
+    const close = () => {
+      if (!isOpen()) return;
+      setOpen(false);
+      button.focus();
+    };
+
+    button.addEventListener('click', () => setOpen(!isOpen()));
+
+    panel.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) close();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') close();
+    });
+  }
+</script>

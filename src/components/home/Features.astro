@@ -1,0 +1,424 @@
+---
+import Container from '../Container.astro';
+import MedicalScene from '../medical/MedicalScene.astro';
+import WindowDots from '../WindowDots.astro';
+
+const interests = [
+  {
+    id: 'cardiology',
+    title: 'Cardiology',
+    code: 'CARD-01',
+    signal: 'RHYTHM · SYNC',
+    accent: 'accent' as const,
+    description:
+      'Coronary disease, heart failure phenotypes, and outcomes research — from bedside hemodynamics to survival analysis on large registries.',
+    tags: ['ACS', 'heart failure', 'survival analysis', 'echocardiography'],
+  },
+  {
+    id: 'oncology',
+    title: 'Oncology',
+    code: 'ONCO-02',
+    signal: 'MARKER · TRACK',
+    accent: 'brand' as const,
+    description:
+      'Tumor biology and treatment response — interested in how trial design, biomarkers, and immunotherapy reshape long-term cancer outcomes.',
+    tags: ['immunotherapy', 'biomarkers', 'trial design', 'cell signaling'],
+  },
+  {
+    id: 'virology',
+    title: 'Virology',
+    code: 'VIRO-03',
+    signal: 'VECTOR · MAP',
+    accent: 'accent' as const,
+    description:
+      'Viral pathogenesis, outbreak dynamics, and host–pathogen interaction — especially where epidemiology meets clinical decision-making.',
+    tags: ['epidemiology', 'pathogenesis', 'vaccines', 'surveillance'],
+  },
+  {
+    id: 'ai-medicine',
+    title: 'AI in Medicine',
+    code: 'AIML-04',
+    signal: 'MODEL · LIVE',
+    accent: 'brand' as const,
+    description:
+      'Machine learning for risk prediction, phenotyping from EHR data, and responsible deployment — models that augment, not replace, clinical judgment.',
+    tags: ['EHR phenotyping', 'predictive models', 'validation', 'clinical AI'],
+  },
+] as const;
+---
+
+<section id="research" class="interest-section relative scroll-mt-20">
+  <Container class="relative py-20 sm:py-28">
+    <div class="max-w-2xl">
+      <p class="font-mono text-[13px] uppercase tracking-widest text-fg-3">
+        <span class="text-accent">▸</span> Interests
+      </p>
+      <h2 class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+        Clinical & <span class="text-gradient">research focus</span> areas
+      </h2>
+    </div>
+
+    <div class="interest-panel relative mt-12 overflow-hidden rounded-xl border border-line bg-ink">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 interest-hex-grid opacity-60" />
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 interest-scanline" />
+
+      <span aria-hidden="true" class="interest-hud interest-hud--tl" />
+      <span aria-hidden="true" class="interest-hud interest-hud--tr" />
+      <span aria-hidden="true" class="interest-hud interest-hud--bl" />
+      <span aria-hidden="true" class="interest-hud interest-hud--br" />
+
+      <div class="relative border-b border-line">
+        <MedicalScene
+          variant="heart"
+          label="Animated heart model above clinical interests index"
+          class="h-28 w-full bg-ink-2/80 sm:h-32"
+        />
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent"
+        />
+      </div>
+
+      <div class="relative flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-3">
+        <WindowDots />
+        <span class="ml-2 font-mono text-xs text-fg-3">interests.index</span>
+        <span class="flex items-center gap-1.5 font-mono text-[10px] text-accent sm:text-[11px]">
+          <span class="interest-pulse-dot h-1.5 w-1.5 rounded-full bg-accent" />
+          SYS ONLINE
+        </span>
+        <span class="ml-auto font-mono text-[10px] text-fg-3 sm:text-[11px]">
+          {interests.length} domains · <span class="text-accent">active</span>
+        </span>
+      </div>
+
+      <div class="relative grid gap-px bg-line sm:grid-cols-2">
+        {
+          interests.map((interest, index) => (
+            <article
+              class:list={[
+                'interest-card group relative flex flex-col overflow-hidden bg-panel p-6 transition-all duration-300 sm:p-7',
+                interest.accent === 'accent' ? 'interest-card--cyan' : 'interest-card--violet',
+              ]}
+            >
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                style={`background: radial-gradient(ellipse at top left, rgb(var(--theme-glow-${interest.accent === 'accent' ? 'accent' : 'brand'}) / 0.08), transparent 65%);`}
+              />
+
+              <div class="relative flex items-start justify-between gap-3">
+                <div class="interest-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-ink-2/90 text-brand-bright shadow-[0_0_20px_rgb(var(--theme-glow-brand)/0.12)]">
+                  {interest.id === 'cardiology' && (
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                      <path d="M10 17s-6-4.2-6-8.5a3.5 3.5 0 0 1 6-2.2 3.5 3.5 0 0 1 6 2.2C16 12.8 10 17 10 17Z" stroke-linejoin="round" />
+                    </svg>
+                  )}
+                  {interest.id === 'oncology' && (
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                      <circle cx="10" cy="10" r="7.5" />
+                      <circle cx="10" cy="10" r="2.5" fill="currentColor" stroke="none" />
+                    </svg>
+                  )}
+                  {interest.id === 'virology' && (
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                      <circle cx="10" cy="10" r="4" />
+                      <path d="M10 2v3M10 15v3M2 10h3M15 10h3M4.2 4.2l2.1 2.1M13.7 13.7l2.1 2.1M15.8 4.2l-2.1 2.1M6.3 13.7l-2.1 2.1" stroke-linecap="round" />
+                    </svg>
+                  )}
+                  {interest.id === 'ai-medicine' && (
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                      <path d="M6.5 4.5C4 5.5 3 8 3.5 10.5 4 13 6 15 8.5 15.5M13.5 4.5C16 5.5 17 8 16.5 10.5 16 13 14 15 11.5 15.5" stroke-linecap="round" />
+                      <path d="M8 6c0 2 1 3.5 2 4.5S12 12 12 14M12 6c0 2-1 3.5-2 4.5S8 12 8 14" stroke-linecap="round" />
+                    </svg>
+                  )}
+                </div>
+                <div class="text-right font-mono text-[10px] uppercase tracking-widest">
+                  <p class="text-fg-3">{interest.code}</p>
+                  <p class:list={['mt-0.5', interest.accent === 'accent' ? 'text-accent' : 'text-brand-bright']}>
+                    {interest.signal}
+                  </p>
+                </div>
+              </div>
+
+              <h3 class="relative mt-4 text-[15px] font-semibold text-fg">
+                <span class="mr-2 font-mono text-[10px] text-fg-3">0{index + 1}</span>
+                {interest.title}
+              </h3>
+              <p class="relative mt-2 text-sm leading-relaxed text-fg-2">{interest.description}</p>
+
+              <div class="interest-viz relative mt-5 overflow-hidden rounded-lg border border-line bg-ink p-3">
+                <div aria-hidden="true" class="interest-viz-grid pointer-events-none absolute inset-0" />
+                <div aria-hidden="true" class="interest-viz-scan pointer-events-none absolute inset-0" />
+
+                {interest.id === 'cardiology' && (
+                  <svg viewBox="0 0 400 80" class="interest-viz-svg relative w-full" role="img" aria-label="Electrocardiogram waveform illustrating cardiology focus">
+                    <path
+                      class="interest-ecg-path stroke-accent"
+                      d="M0 40 H40 L48 40 L52 18 L56 62 L60 40 L68 40 H100 L108 40 L112 28 L116 52 L120 40 L128 40 H170 L178 40 L182 12 L186 68 L190 40 L198 40 H240 L248 40 L252 30 L256 50 L260 40 L268 40 H310 L318 40 L322 20 L326 60 L330 40 L338 40 H400"
+                      fill="none"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                )}
+                {interest.id === 'oncology' && (
+                  <svg viewBox="0 0 400 80" class="interest-viz-svg relative w-full" role="img" aria-label="Cell growth curve illustrating oncology focus">
+                    <g class="stroke-line">
+                      <line x1="0" y1="20" x2="400" y2="20" />
+                      <line x1="0" y1="40" x2="400" y2="40" />
+                      <line x1="0" y1="60" x2="400" y2="60" />
+                    </g>
+                    <path
+                      class="interest-growth-path stroke-brand-bright"
+                      d="M20 58 C60 58 80 52 120 44 S200 22 260 28 S340 48 380 18"
+                      fill="none"
+                      stroke-width="1.5"
+                    />
+                    <circle cx="260" cy="28" r="5" class="interest-node fill-brand/25 stroke-brand-bright" stroke-width="1" />
+                  </svg>
+                )}
+                {interest.id === 'virology' && (
+                  <svg viewBox="0 0 400 80" class="interest-viz-svg relative w-full" role="img" aria-label="Viral transmission network illustrating virology focus">
+                    <g class="stroke-line-2" stroke-width="1">
+                      <line x1="70" y1="40" x2="150" y2="22" />
+                      <line x1="70" y1="40" x2="150" y2="58" />
+                      <line x1="150" y1="22" x2="230" y2="40" />
+                      <line x1="150" y1="58" x2="230" y2="40" />
+                      <line x1="230" y1="40" x2="310" y2="26" />
+                      <line x1="230" y1="40" x2="310" y2="54" />
+                    </g>
+                    <circle cx="70" cy="40" r="10" class="interest-node fill-accent/15 stroke-accent" stroke-width="1" />
+                    <circle cx="150" cy="22" r="8" class="interest-node fill-accent/15 stroke-accent" stroke-width="1" />
+                    <circle cx="150" cy="58" r="8" class="interest-node fill-accent/15 stroke-accent" stroke-width="1" />
+                    <circle cx="230" cy="40" r="10" class="interest-node fill-accent/15 stroke-accent" stroke-width="1" />
+                    <circle cx="310" cy="26" r="7" class="interest-node fill-accent/15 stroke-accent" stroke-width="1" />
+                    <circle cx="310" cy="54" r="7" class="interest-node fill-accent/15 stroke-accent" stroke-width="1" />
+                    <path d="M70 30 v-6 M66 24 h8" class="stroke-accent" stroke-width="1" stroke-linecap="round" />
+                    <path d="M230 30 v-6 M226 24 h8" class="stroke-accent" stroke-width="1" stroke-linecap="round" />
+                  </svg>
+                )}
+                {interest.id === 'ai-medicine' && (
+                  <svg viewBox="0 0 400 80" class="interest-viz-svg relative w-full" role="img" aria-label="Neural network diagram illustrating AI in medicine focus">
+                    <g class="stroke-line-2" stroke-width="1">
+                      <line x1="60" y1="20" x2="180" y2="40" />
+                      <line x1="60" y1="60" x2="180" y2="40" />
+                      <line x1="60" y1="40" x2="180" y2="20" />
+                      <line x1="60" y1="40" x2="180" y2="60" />
+                      <line x1="180" y1="20" x2="300" y2="40" />
+                      <line x1="180" y1="40" x2="300" y2="40" />
+                      <line x1="180" y1="60" x2="300" y2="40" />
+                    </g>
+                    {[60, 180, 300].map((x, layer) =>
+                      (layer === 0 ? [20, 40, 60] : layer === 1 ? [20, 40, 60] : [40]).map((y) => (
+                        <circle cx={x} cy={y} r="6" class="interest-node fill-brand/20 stroke-brand-bright" stroke-width="1" />
+                      )),
+                    )}
+                  </svg>
+                )}
+              </div>
+
+              <div class="relative mt-4 flex flex-wrap gap-1.5">
+                {interest.tags.map((tag) => (
+                  <span
+                    class:list={[
+                      'interest-tag rounded-md border px-2 py-0.5 font-mono text-[10px] transition-colors',
+                      interest.accent === 'accent'
+                        ? 'border-accent/20 bg-accent/5 text-fg-3 group-hover:border-accent/40 group-hover:text-accent'
+                        : 'border-brand/20 bg-brand/5 text-fg-3 group-hover:border-brand/40 group-hover:text-brand-bright',
+                    ]}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .interest-panel {
+    box-shadow:
+      0 0 0 1px rgb(var(--theme-glow-accent) / 0.06),
+      0 0 48px rgb(var(--theme-glow-brand) / 0.08);
+  }
+
+  .interest-hex-grid {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cg fill='none' stroke='rgb(255 255 255 / 0.035)' stroke-width='0.5'%3E%3Cpath d='M14 0 L28 8 L28 24 L14 32 L0 24 L0 8 Z'/%3E%3Cpath d='M14 17 L28 25 L28 41 L14 49 L0 41 L0 25 Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 28px 49px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 85%);
+  }
+
+  .interest-scanline {
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgb(var(--theme-glow-accent) / 0.018) 2px,
+      rgb(var(--theme-glow-accent) / 0.018) 3px
+    );
+    animation: interest-scan 10s linear infinite;
+    mask-image: radial-gradient(ellipse at center, black 20%, transparent 90%);
+  }
+
+  .interest-hud {
+    position: absolute;
+    z-index: 2;
+    width: 36px;
+    height: 36px;
+    border-color: rgb(var(--theme-glow-accent) / 0.3);
+    border-style: solid;
+    pointer-events: none;
+  }
+
+  .interest-hud--tl {
+    top: 0.75rem;
+    left: 0.75rem;
+    border-width: 1px 0 0 1px;
+  }
+
+  .interest-hud--tr {
+    top: 0.75rem;
+    right: 0.75rem;
+    border-width: 1px 1px 0 0;
+  }
+
+  .interest-hud--bl {
+    bottom: 0.75rem;
+    left: 0.75rem;
+    border-width: 0 0 1px 1px;
+  }
+
+  .interest-hud--br {
+    bottom: 0.75rem;
+    right: 0.75rem;
+    border-width: 0 1px 1px 0;
+  }
+
+  .interest-pulse-dot {
+    box-shadow: 0 0 8px rgb(var(--theme-glow-accent) / 0.9);
+    animation: interest-pulse 2.4s ease-in-out infinite;
+  }
+
+  .interest-card {
+    border-color: transparent;
+  }
+
+  .interest-card:hover {
+    border-color: rgb(var(--theme-glow-accent) / 0.12);
+    box-shadow: inset 0 1px 0 rgb(var(--theme-glow-accent) / 0.08);
+  }
+
+  .interest-card--cyan:hover .interest-icon {
+    box-shadow: 0 0 24px rgb(var(--theme-glow-accent) / 0.25);
+    border-color: rgb(var(--theme-glow-accent) / 0.35);
+  }
+
+  .interest-card--violet:hover .interest-icon {
+    box-shadow: 0 0 24px rgb(var(--theme-glow-brand) / 0.25);
+    border-color: rgb(var(--theme-glow-brand) / 0.35);
+  }
+
+  .interest-viz-grid {
+    background-image:
+      linear-gradient(rgb(var(--grid-line) / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--grid-line) / 0.05) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  .interest-viz-scan {
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgb(var(--theme-glow-accent) / 0.06) 50%,
+      transparent 100%
+    );
+    background-size: 100% 200%;
+    animation: interest-viz-sweep 3.5s ease-in-out infinite;
+  }
+
+  .interest-ecg-path {
+    stroke-dasharray: 520;
+    animation: interest-ecg-draw 4s linear infinite;
+    filter: drop-shadow(0 0 4px rgb(var(--theme-glow-accent) / 0.5));
+  }
+
+  .interest-growth-path {
+    stroke-dasharray: 420;
+    animation: interest-ecg-draw 5s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 4px rgb(var(--theme-glow-brand) / 0.45));
+  }
+
+  .interest-node {
+    animation: interest-node-pulse 2.8s ease-in-out infinite;
+  }
+
+  .interest-node:nth-child(odd) {
+    animation-delay: 0.6s;
+  }
+
+  @keyframes interest-scan {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: 0 100%;
+    }
+  }
+
+  @keyframes interest-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.4;
+    }
+  }
+
+  @keyframes interest-viz-sweep {
+    0% {
+      background-position: 0 -100%;
+    }
+    100% {
+      background-position: 0 100%;
+    }
+  }
+
+  @keyframes interest-ecg-draw {
+    0% {
+      stroke-dashoffset: 520;
+    }
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes interest-node-pulse {
+    0%,
+    100% {
+      opacity: 0.75;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .interest-scanline,
+    .interest-pulse-dot,
+    .interest-viz-scan,
+    .interest-ecg-path,
+    .interest-growth-path,
+    .interest-node {
+      animation: none;
+    }
+  }
+</style>

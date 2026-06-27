@@ -1,0 +1,21 @@
+---
+import Container from './Container.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="relative border-t border-line bg-ink-2">
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/30 to-transparent"
+  />
+
+  <Container class="relative py-8 sm:py-9">
+    <p class="flex items-center justify-center gap-2 font-mono text-[11px] tracking-wide text-fg-3">
+      <span class="h-1 w-1 rounded-full bg-accent/80 shadow-[0_0_6px_rgb(var(--theme-glow-accent)/0.6)]" aria-hidden="true" />
+      <span class="text-fg">Kabir</span>
+      <span aria-hidden="true">·</span>
+      <time datetime={String(year)}>{year}</time>
+    </p>
+  </Container>
+</footer>

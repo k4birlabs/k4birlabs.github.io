@@ -1,0 +1,329 @@
+@import 'tailwindcss';
+
+/* ─────────────────────────────────────────────────────────────
+   Pulsar design tokens — "dark glow"
+   Near-black base, violet→cyan accents, glassy panels.
+   ───────────────────────────────────────────────────────────── */
+
+@theme {
+  /* Surfaces — swap per color mode */
+  --color-ink: var(--surface-ink);
+  --color-ink-2: var(--surface-ink-2);
+  --color-panel: var(--surface-panel);
+  --color-panel-2: var(--surface-panel-2);
+
+  /* Hairlines */
+  --color-line: var(--surface-line);
+  --color-line-2: var(--surface-line-2);
+
+  /* Text */
+  --color-fg: var(--surface-fg);
+  --color-fg-2: var(--surface-fg-2);
+  --color-fg-3: var(--surface-fg-3);
+
+  /* Brand — overridden per gradient theme */
+  --color-brand: var(--theme-brand);
+  --color-brand-bright: var(--theme-brand-bright);
+  --color-accent: var(--theme-accent);
+  --color-accent-bright: var(--theme-accent-bright);
+
+  /* Text on gradient buttons (stays dark in both modes) */
+  --color-on-gradient: #0a0a0f;
+
+  /* Type */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', monospace;
+
+  /* Motion: soft decelerating curve, wired in as the default
+     timing function for every transition-* utility (Button hover,
+     card border/background fades). */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: var(--ease-out-soft);
+}
+
+/* ── Color mode: dark (default) ─────────────────────────────── */
+
+:root,
+[data-color-mode='dark'] {
+  --surface-ink: #0a0a0f;
+  --surface-ink-2: #0e0e16;
+  --surface-panel: #13131d;
+  --surface-panel-2: #181826;
+  --surface-line: rgb(255 255 255 / 0.08);
+  --surface-line-2: rgb(255 255 255 / 0.14);
+  --surface-fg: #f5f5f8;
+  --surface-fg-2: #a0a0b4;
+  --surface-fg-3: #82829a;
+  --glass-bg: rgb(255 255 255 / 0.03);
+  --grid-line: 255 255 255;
+  --glow-brand-alpha: 0.28;
+  --glow-accent-alpha: 0.1;
+  color-scheme: dark;
+}
+
+/* ── Color mode: light (palette variants) ───────────────────── */
+
+[data-color-mode='light'] {
+  color-scheme: light;
+  --glow-brand-alpha: 0.16;
+  --glow-accent-alpha: 0.09;
+}
+
+/* Linen — warm stone */
+[data-color-mode='light'][data-light-palette='linen'] {
+  --surface-ink: #e3ddd2;
+  --surface-ink-2: #d8d1c5;
+  --surface-panel: #ebe5da;
+  --surface-panel-2: #e0d9cd;
+  --surface-line: rgb(38 32 24 / 0.1);
+  --surface-line-2: rgb(38 32 24 / 0.16);
+  --surface-fg: #1c1914;
+  --surface-fg-2: #4a453c;
+  --surface-fg-3: #6b655b;
+  --glass-bg: rgb(235 229 218 / 0.8);
+  --grid-line: 38 32 24;
+}
+
+/* Slate — cool blue-gray */
+[data-color-mode='light'][data-light-palette='slate'] {
+  --surface-ink: #d4dae6;
+  --surface-ink-2: #c8d0de;
+  --surface-panel: #dde2ec;
+  --surface-panel-2: #d0d7e4;
+  --surface-line: rgb(24 32 48 / 0.1);
+  --surface-line-2: rgb(24 32 48 / 0.16);
+  --surface-fg: #141820;
+  --surface-fg-2: #3e4656;
+  --surface-fg-3: #5c6478;
+  --glass-bg: rgb(221 226 236 / 0.82);
+  --grid-line: 24 32 48;
+}
+
+/* Sage — muted green-gray */
+[data-color-mode='light'][data-light-palette='sage'] {
+  --surface-ink: #d6dfd4;
+  --surface-ink-2: #c9d4c8;
+  --surface-panel: #e0e8dc;
+  --surface-panel-2: #d3dccf;
+  --surface-line: rgb(28 38 28 / 0.1);
+  --surface-line-2: rgb(28 38 28 / 0.16);
+  --surface-fg: #161c14;
+  --surface-fg-2: #3f4a3c;
+  --surface-fg-3: #5d685a;
+  --glass-bg: rgb(224 232 220 / 0.82);
+  --grid-line: 28 38 28;
+}
+
+/* Sand — golden beige */
+[data-color-mode='light'][data-light-palette='sand'] {
+  --surface-ink: #e5dcc8;
+  --surface-ink-2: #d9cfba;
+  --surface-panel: #ede4d2;
+  --surface-panel-2: #e2d8c4;
+  --surface-line: rgb(48 38 24 / 0.1);
+  --surface-line-2: rgb(48 38 24 / 0.16);
+  --surface-fg: #1e1a12;
+  --surface-fg-2: #524a3a;
+  --surface-fg-3: #736a58;
+  --glass-bg: rgb(237 228 210 / 0.82);
+  --grid-line: 48 38 24;
+}
+
+/* Mist — soft lavender-gray */
+[data-color-mode='light'][data-light-palette='mist'] {
+  --surface-ink: #ddd8e6;
+  --surface-ink-2: #d0cad8;
+  --surface-panel: #e6e2ee;
+  --surface-panel-2: #d9d4e2;
+  --surface-line: rgb(36 28 48 / 0.1);
+  --surface-line-2: rgb(36 28 48 / 0.16);
+  --surface-fg: #18141e;
+  --surface-fg-2: #464052;
+  --surface-fg-3: #655e70;
+  --glass-bg: rgb(230 226 238 / 0.82);
+  --grid-line: 36 28 48;
+}
+
+/* Dusk — warm rose-gray */
+[data-color-mode='light'][data-light-palette='dusk'] {
+  --surface-ink: #e2d6d4;
+  --surface-ink-2: #d6c8c6;
+  --surface-panel: #ebe0de;
+  --surface-panel-2: #ded2d0;
+  --surface-line: rgb(48 28 28 / 0.1);
+  --surface-line-2: rgb(48 28 28 / 0.16);
+  --surface-fg: #1e1414;
+  --surface-fg-2: #524040;
+  --surface-fg-3: #735e5e;
+  --glass-bg: rgb(235 224 222 / 0.82);
+  --grid-line: 48 28 28;
+}
+
+/* ── Gradient theme presets ─────────────────────────────────── */
+
+:root,
+[data-gradient-theme='pulsar'] {
+  --theme-brand: #8b5cf6;
+  --theme-brand-bright: #a78bfa;
+  --theme-accent: #22d3ee;
+  --theme-accent-bright: #67e8f9;
+  --theme-glow-brand: 139 92 246;
+  --theme-glow-accent: 34 211 238;
+}
+
+[data-gradient-theme='clinical'] {
+  --theme-brand: #0d9488;
+  --theme-brand-bright: #2dd4bf;
+  --theme-accent: #10b981;
+  --theme-accent-bright: #34d399;
+  --theme-glow-brand: 13 148 136;
+  --theme-glow-accent: 16 185 129;
+}
+
+[data-gradient-theme='arterial'] {
+  --theme-brand: #e11d48;
+  --theme-brand-bright: #fb7185;
+  --theme-accent: #f43f5e;
+  --theme-accent-bright: #fda4af;
+  --theme-glow-brand: 225 29 72;
+  --theme-glow-accent: 244 63 94;
+}
+
+[data-gradient-theme='neural'] {
+  --theme-brand: #6366f1;
+  --theme-brand-bright: #818cf8;
+  --theme-accent: #a855f7;
+  --theme-accent-bright: #c084fc;
+  --theme-glow-brand: 99 102 241;
+  --theme-glow-accent: 168 85 247;
+}
+
+[data-gradient-theme='serum'] {
+  --theme-brand: #d97706;
+  --theme-brand-bright: #fbbf24;
+  --theme-accent: #f97316;
+  --theme-accent-bright: #fdba74;
+  --theme-glow-brand: 217 119 6;
+  --theme-glow-accent: 249 115 22;
+}
+
+[data-gradient-theme='oxygen'] {
+  --theme-brand: #0284c7;
+  --theme-brand-bright: #38bdf8;
+  --theme-accent: #06b6d4;
+  --theme-accent-bright: #67e8f9;
+  --theme-glow-brand: 2 132 199;
+  --theme-glow-accent: 6 182 212;
+}
+
+@utility hero-grid {
+  background-image:
+    linear-gradient(rgb(var(--grid-line) / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--grid-line) / 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--color-brand-bright) 0%, var(--color-accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Glassy panel */
+@utility glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--color-line);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Hairline ring used on cards/inputs */
+@utility ring-line {
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+/* Soft glow shadow behind primary CTAs */
+@utility shadow-glow {
+  box-shadow:
+    0 0 24px rgb(var(--theme-glow-brand) / 0.35),
+    0 0 64px rgb(var(--theme-glow-accent) / 0.12);
+}
+
+@utility accent-glow-dot {
+  box-shadow: 0 0 8px rgb(var(--theme-glow-accent) / 0.8);
+}
+
+html {
+  color-scheme: dark light;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body,
+  .text-gradient,
+  .shadow-glow,
+  [class*='from-brand'],
+  [class*='to-accent'],
+  [class*='text-brand'],
+  [class*='text-accent'],
+  [class*='bg-brand'],
+  [class*='border-brand'],
+  [class*='ring-brand'] {
+    transition:
+      color 0.35s var(--ease-out-soft),
+      background-color 0.35s var(--ease-out-soft),
+      border-color 0.35s var(--ease-out-soft),
+      box-shadow 0.35s var(--ease-out-soft),
+      fill 0.35s var(--ease-out-soft),
+      stroke 0.35s var(--ease-out-soft);
+  }
+}
+
+body {
+  background-color: var(--color-ink);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgb(var(--theme-glow-brand) / 0.4);
+}
+
+/* Color mode toggle icons */
+[data-color-mode='dark'] .color-mode-icon--sun {
+  display: block;
+}
+
+[data-color-mode='dark'] .color-mode-icon--moon {
+  display: none;
+}
+
+[data-color-mode='light'] .color-mode-icon--sun {
+  display: none;
+}
+
+[data-color-mode='light'] .color-mode-icon--moon {
+  display: block;
+}
+
+/* Light palette picker — only in light mode */
+.light-palette-switcher {
+  display: none;
+}
+
+[data-color-mode='light'] .light-palette-switcher {
+  display: flex;
+}
+
+/* Shiki code blocks: let panels own the background */
+.astro-code {
+  background-color: transparent !important;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}

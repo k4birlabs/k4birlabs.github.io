@@ -1,0 +1,65 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Nav from '../components/Nav.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const {
+  title,
+  description = 'This site is a collection of notes and reflections on the medical literature I read, where I unpack research findings, examine their implications, and refine my understanding as a medical student.',
+} = Astro.props;
+
+const is404 = Astro.url.pathname.replace(/\/$/, '') === '/404';
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-color-mode="dark" data-gradient-theme="serum" data-light-palette="dusk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script is:inline>
+      try {
+        var g = localStorage.getItem('pulsar-gradient-theme');
+        if (g) document.documentElement.dataset.gradientTheme = g;
+        var c = localStorage.getItem('pulsar-color-mode');
+        if (c === 'light' || c === 'dark') {
+          document.documentElement.dataset.colorMode = c;
+        }
+        var p = localStorage.getItem('pulsar-light-palette');
+        if (p) document.documentElement.dataset.lightPalette = p;
+        document.documentElement.style.colorScheme =
+          document.documentElement.dataset.colorMode || 'dark';
+      } catch (e) {}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!is404 && <link rel="canonical" href={canonicalURL} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {!is404 && <meta property="og:url" content={canonicalURL} />}
+    <meta property="og:image" content={new URL('/og.png', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-panel focus:px-3 focus:py-2 focus:text-sm"
+    >
+      Skip to content
+    </a>
+    <Nav />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,120 @@
+---
+import { DEFAULT_GRADIENT_THEME, GRADIENT_THEMES } from '../lib/gradient-themes';
+
+interface Props {
+  class?: string;
+  compact?: boolean;
+}
+
+const { class: className = '', compact = false } = Astro.props;
+---
+
+<div
+  class:list={['flex items-center', compact ? 'gap-1' : 'gap-1.5', className]}
+  role="radiogroup"
+  aria-label="Gradient theme"
+  data-theme-switcher
+>
+  {
+    GRADIENT_THEMES.map(({ id, label, swatchFrom, swatchTo }) => (
+      <button
+        type="button"
+        role="radio"
+        aria-checked={id === DEFAULT_GRADIENT_THEME ? 'true' : 'false'}
+        aria-label={label}
+        title={label}
+        data-theme={id}
+        class:list={[
+          'theme-swatch rounded-full border border-line bg-ink p-0.5 transition-[transform,box-shadow,border-color] hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
+          compact ? 'h-7 w-7' : 'h-8 w-8',
+        ]}
+      >
+        <span
+          class="block h-full w-full rounded-full"
+          style={`background: linear-gradient(135deg, ${swatchFrom}, ${swatchTo})`}
+          aria-hidden="true"
+        />
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  import { closeAppearanceMenus } from '../lib/appearance-events';
+  import {
+    DEFAULT_GRADIENT_THEME,
+    GRADIENT_THEME_STORAGE_KEY,
+    GRADIENT_THEMES,
+  } from '../lib/gradient-themes';
+
+  const validIds = new Set(GRADIENT_THEMES.map((t) => t.id));
+
+  function applyTheme(id: string) {
+    if (!validIds.has(id)) id = DEFAULT_GRADIENT_THEME;
+    document.documentElement.dataset.gradientTheme = id;
+    try {
+      localStorage.setItem(GRADIENT_THEME_STORAGE_KEY, id);
+    } catch {
+      /* private browsing */
+    }
+    syncSwatches(id);
+    closeAppearanceMenus();
+  }
+
+  function syncSwatches(activeId: string) {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-theme-switcher]')) {
+      for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-theme]')) {
+        const on = btn.dataset.theme === activeId;
+        btn.setAttribute('aria-checked', String(on));
+        btn.classList.toggle('ring-2', on);
+        btn.classList.toggle('ring-brand', on);
+        btn.classList.toggle('ring-offset-1', on);
+        btn.classList.toggle('ring-offset-ink', on);
+      }
+    }
+  }
+
+  function init() {
+    let stored = DEFAULT_GRADIENT_THEME;
+    try {
+      const saved = localStorage.getItem(GRADIENT_THEME_STORAGE_KEY);
+      if (saved && validIds.has(saved)) stored = saved;
+    } catch {
+      /* ignore */
+    }
+
+    applyTheme(document.documentElement.dataset.gradientTheme || stored);
+
+    for (const root of document.querySelectorAll<HTMLElement>('[data-theme-switcher]')) {
+      if (root.dataset.themeBound === 'true') continue;
+      root.dataset.themeBound = 'true';
+
+      root.addEventListener('click', (event) => {
+        const btn = (event.target as Element).closest<HTMLButtonElement>('[data-theme]');
+        if (!btn?.dataset.theme) return;
+        applyTheme(btn.dataset.theme);
+      });
+
+      root.addEventListener('keydown', (event) => {
+        const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-theme]')];
+        const current = buttons.findIndex((b) => b.getAttribute('aria-checked') === 'true');
+        if (current < 0) return;
+
+        const targets: Record<string, number> = {
+          ArrowRight: (current + 1) % buttons.length,
+          ArrowLeft: (current - 1 + buttons.length) % buttons.length,
+          Home: 0,
+          End: buttons.length - 1,
+        };
+        const next = targets[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        applyTheme(buttons[next].dataset.theme!);
+        buttons[next].focus();
+      });
+    }
+  }
+
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>

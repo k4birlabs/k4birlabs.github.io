@@ -1,0 +1,21 @@
+---
+import type { MedicalVariant } from '../../lib/medical-three/shared';
+
+interface Props {
+  variant: MedicalVariant;
+  class?: string;
+  label: string;
+  lgOnly?: boolean;
+}
+
+const { variant, class: className = '', label, lgOnly = false } = Astro.props;
+---
+
+<div
+  class:list={['medical-scene relative isolate overflow-hidden', className]}
+  data-medical-scene={variant}
+  data-medical-lg={lgOnly || undefined}
+>
+  <canvas class="absolute inset-0 block h-full w-full"></canvas>
+  <span class="sr-only">{label}</span>
+</div>

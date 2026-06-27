@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CTA from '../components/home/CTA.astro';
+import Features from '../components/home/Features.astro';
+import Hero from '../components/home/Hero.astro';
+import LogoCloud from '../components/home/LogoCloud.astro';
+import Observability from '../components/home/Observability.astro';
+---
+
+<BaseLayout
+  title="Kabir"
+  description="A collection of notes and reflections on the medical literature I read, where I unpack research findings, examine their implications, and refine my understanding as a medical student."
+>
+  <Hero />
+  <LogoCloud />
+  <Features />
+  <Observability />
+  <CTA />
+</BaseLayout>
+
+<script>
+  import { disposeMedicalScenes, mountMedicalScenes } from '../lib/medical-three';
+  import { preloadDnaHelix } from '../lib/medical-three/dna-helix';
+
+  function boot() {
+    preloadDnaHelix();
+    mountMedicalScenes();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+
+  document.addEventListener('astro:page-load', boot);
+  document.addEventListener('astro:before-swap', disposeMedicalScenes);
+</script>

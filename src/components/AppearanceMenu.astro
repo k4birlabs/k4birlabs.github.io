@@ -1,0 +1,192 @@
+---
+import ColorModeToggle from './ColorModeToggle.astro';
+import LightPaletteSwitcher from './LightPaletteSwitcher.astro';
+import ThemeSwitcher from './ThemeSwitcher.astro';
+import { DEFAULT_GRADIENT_THEME, GRADIENT_THEMES } from '../lib/gradient-themes';
+
+interface Props {
+  variant?: 'dropdown' | 'details';
+}
+
+const { variant = 'dropdown' } = Astro.props;
+const defaultGradient =
+  GRADIENT_THEMES.find((t) => t.id === DEFAULT_GRADIENT_THEME) ?? GRADIENT_THEMES[0];
+---
+
+{
+  variant === 'dropdown' ? (
+    <div class="relative hidden sm:block" data-appearance-menu data-appearance-variant="dropdown">
+      <button
+        type="button"
+        data-appearance-trigger
+        aria-expanded="false"
+        aria-haspopup="true"
+        aria-label="Appearance settings"
+        title="Appearance"
+        class="inline-flex h-8 items-center gap-2 rounded-lg border border-line bg-panel px-2.5 text-fg-2 transition-colors hover:border-line-2 hover:bg-panel-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand group"
+      >
+        <span
+          data-appearance-preview
+          class="h-4 w-4 shrink-0 rounded-full"
+          style={`background: linear-gradient(135deg, ${defaultGradient.swatchFrom}, ${defaultGradient.swatchTo})`}
+          aria-hidden="true"
+        />
+        <span class="font-mono text-[11px] text-fg-3" data-appearance-summary>
+          {defaultGradient.label}
+        </span>
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 12 12"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          class="text-fg-3 transition-transform group-aria-expanded:rotate-180"
+          aria-hidden="true"
+        >
+          <path d="m2 4 4 4 4-4" />
+        </svg>
+      </button>
+
+      <div
+        data-appearance-panel
+        class="invisible absolute right-0 top-[calc(100%+0.5rem)] z-50 min-w-[15.5rem] translate-y-1 rounded-xl border border-line bg-panel p-3 opacity-0 shadow-[0_16px_48px_rgb(0_0_0/0.35)] transition-[opacity,transform,visibility] duration-200 ease-out data-open:visible data-open:translate-y-0 data-open:opacity-100 motion-reduce:transition-none"
+      >
+        <div class="space-y-3">
+          <div>
+            <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-fg-3">Mode</p>
+            <ColorModeToggle />
+          </div>
+          <div>
+            <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-fg-3">Light surface</p>
+            <LightPaletteSwitcher compact />
+          </div>
+          <div>
+            <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-fg-3">Gradient</p>
+            <ThemeSwitcher compact />
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <details data-appearance-menu data-appearance-variant="details" class="group px-2">
+      <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-lg px-0 text-sm text-fg-2 marker:content-none hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
+        <span>Appearance</span>
+        <span class="font-mono text-[11px] text-fg-3" data-appearance-summary>
+          {defaultGradient.label}
+        </span>
+      </summary>
+      <div class="space-y-3 pb-2 pt-3">
+        <div>
+          <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-fg-3">Mode</p>
+          <ColorModeToggle />
+        </div>
+        <div>
+          <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-fg-3">Light surface</p>
+          <LightPaletteSwitcher compact />
+        </div>
+        <div>
+          <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-fg-3">Gradient</p>
+          <ThemeSwitcher compact />
+        </div>
+      </div>
+    </details>
+  )
+}
+
+<script>
+  import { APPEARANCE_CLOSE_EVENT } from '../lib/appearance-events';
+  import { DEFAULT_GRADIENT_THEME, GRADIENT_THEMES } from '../lib/gradient-themes';
+  import { DEFAULT_LIGHT_PALETTE, LIGHT_PALETTES } from '../lib/light-palettes';
+
+  function closeMenu(menu: HTMLElement) {
+    const variant = menu.dataset.appearanceVariant;
+
+    if (variant === 'dropdown') {
+      const trigger = menu.querySelector<HTMLButtonElement>('[data-appearance-trigger]');
+      const panel = menu.querySelector<HTMLElement>('[data-appearance-panel]');
+      trigger?.setAttribute('aria-expanded', 'false');
+      panel?.removeAttribute('data-open');
+      return;
+    }
+
+    if (variant === 'details' && menu instanceof HTMLDetailsElement) {
+      menu.open = false;
+    }
+  }
+
+  function closeAllMenus() {
+    for (const menu of document.querySelectorAll<HTMLElement>('[data-appearance-menu]')) {
+      closeMenu(menu);
+    }
+  }
+
+  function updateAppearanceLabels() {
+    const gradientId = document.documentElement.dataset.gradientTheme || DEFAULT_GRADIENT_THEME;
+    const gradient = GRADIENT_THEMES.find((t) => t.id === gradientId) ?? GRADIENT_THEMES[0];
+    const mode = document.documentElement.dataset.colorMode === 'light' ? 'Light' : 'Dark';
+    const paletteId = document.documentElement.dataset.lightPalette || DEFAULT_LIGHT_PALETTE;
+    const palette = LIGHT_PALETTES.find((p) => p.id === paletteId);
+    const summary =
+      mode === 'Light' && palette ? `${gradient.label} · ${palette.label}` : `${gradient.label} · ${mode}`;
+
+    for (const el of document.querySelectorAll<HTMLElement>('[data-appearance-preview]')) {
+      el.style.background = `linear-gradient(135deg, ${gradient.swatchFrom}, ${gradient.swatchTo})`;
+    }
+
+    for (const el of document.querySelectorAll<HTMLElement>('[data-appearance-summary]')) {
+      el.textContent = summary;
+    }
+  }
+
+  function initAppearanceMenus() {
+    updateAppearanceLabels();
+
+    for (const menu of document.querySelectorAll<HTMLElement>('[data-appearance-menu]')) {
+      if (menu.dataset.appearanceBound === 'true') continue;
+      menu.dataset.appearanceBound = 'true';
+
+      if (menu.dataset.appearanceVariant === 'dropdown') {
+        const trigger = menu.querySelector<HTMLButtonElement>('[data-appearance-trigger]');
+        const panel = menu.querySelector<HTMLElement>('[data-appearance-panel]');
+        if (!trigger || !panel) continue;
+
+        const isOpen = () => trigger.getAttribute('aria-expanded') === 'true';
+
+        const setOpen = (open: boolean) => {
+          trigger.setAttribute('aria-expanded', String(open));
+          panel.toggleAttribute('data-open', open);
+          if (open) updateAppearanceLabels();
+        };
+
+        trigger.addEventListener('click', () => {
+          if (isOpen()) {
+            setOpen(false);
+          } else {
+            closeAllMenus();
+            setOpen(true);
+          }
+        });
+      }
+    }
+
+    document.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return;
+      if (event.target.closest('[data-appearance-menu]')) return;
+      closeAllMenus();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeAllMenus();
+    });
+  }
+
+  document.addEventListener(APPEARANCE_CLOSE_EVENT, () => {
+    closeAllMenus();
+    updateAppearanceLabels();
+  });
+
+  initAppearanceMenus();
+  document.addEventListener('astro:page-load', initAppearanceMenus);
+</script>
