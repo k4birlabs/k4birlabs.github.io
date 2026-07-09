@@ -10,7 +10,7 @@ tags: ['INTERVENTIONAL CARDIOLOGY', 'HEART FAILURE', 'CARDIAC ARREST', 'ACUTE MI
 
 Picture the scene: thousands of the country's top cardiologists pack up their bags and fly off to a giant conference for a few days. Back at the hospital, staffing thins out. You'd assume that's exactly the moment you don't want to have a cardiac emergency.
 
-A team of researchers from Harvard, USC, and the National Cancer Institute decided to actually test that assumption using a decade of Medicare data. They compared patients hospitalized with heart attacks, heart failure, and cardiac arrest during the exact dates of the two biggest national cardiology meetings against patients admitted on the same calendar days in the weeks before and after. What they found flips the "more doctors, more safety" instinct on its head — and raises some uncomfortable questions about how much of modern medicine actually helps.
+A team of researchers decided to actually test that assumption using a decade of Medicare data. They compared patients hospitalized with heart attacks, heart failure, and cardiac arrest during the exact dates of the two biggest national cardiology meetings against patients admitted on the same calendar days in the weeks before and after. What they found flips the "more doctors, more safety" instinct on its head — and raises some uncomfortable questions about how much of modern medicine actually helps.
 
 Here are the most surprising takeaways.
 
