@@ -18,7 +18,7 @@ Here are the most surprising takeaways.
 
 This is the headline result, and it's genuinely counterintuitive. Among the highest-risk patients — those with heart failure or cardiac arrest — treated at major teaching hospitals, 30-day mortality was meaningfully lower during the meeting dates than on ordinary days.
 
-For high-risk heart failure, adjusted mortality dropped from roughly 24.8% on normal days to 17.5% during the conference window. For cardiac arrest, it fell from about 69.4% to 59.1%. Those aren't rounding errors — they're double-digit percentage-point swings in survival for some of the most fragile patients in the hospital.
+For high-risk heart failure, adjusted mortality dropped from roughly 24.8% on normal days to 17.5% during the conference window. For cardiac arrest, it fell from about 69.4% to 59.1%. 
 
 ## Fewer procedures, same survival for heart attack patients
 
@@ -30,7 +30,7 @@ In other words, doctors were intervening noticeably less during the conference �
 
 Here's the detail that makes the story credible rather than a fluke: none of this applied to low-risk patients. Their mortality was essentially identical whether they were admitted during a conference or not, in both teaching and non-teaching hospitals.
 
-The effect was tightly concentrated among the sickest patients in the most specialized hospitals — exactly where you'd expect care intensity, physician judgment, and treatment aggressiveness to matter most. A random statistical artifact wouldn't be this selective.
+The effect was tightly concentrated among the sickest patients in the most specialized hospitals — exactly where you'd expect care intensity, physician judgment, and treatment aggressiveness to matter most.
 
 ## Community hospitals saw... nothing
 
