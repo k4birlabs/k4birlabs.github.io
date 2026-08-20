@@ -3,7 +3,7 @@ title: "The Experience–Dexterity Paradox and The Automation Dilemma"
 description: "The tension between technical dexterity, clinical judgment, experience, and automation in medicine."
 pubDate: 2026-08-20
 author: "Kabir"
-tags: ['ARTIFICIAL INTELLIGENCE', 'CANCER DETECTION', 'RADIOMICS', 'PATHOMICS']
+tags: ['INTERVENTION', 'DEXTERITY', 'AUTOMATION', 'EXPERIENCE']
 ---
 
 ## The Experience–Dexterity Paradox and The Automation Dilemma
