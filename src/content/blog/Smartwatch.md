@@ -12,7 +12,7 @@ For years, smartwatches were mainly seen as fitness trackers—useful for counti
 
 Many modern smartwatches can now record a single-lead electrocardiogram (ECG). By placing a finger on the watch, the device creates a small electrical circuit through the body and records the heart's electrical activity, similar to Lead I of a standard ECG.
 
-But how useful is this technology medically? Here are five things we are learning.
+But how useful is this technology medically? 
 
 ## It Can Detect More Than Atrial Fibrillation
 
