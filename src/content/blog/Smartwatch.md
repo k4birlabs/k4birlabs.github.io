@@ -24,7 +24,6 @@ One important advantage is that the watch can be used when symptoms actually hap
 
 This gives clinicians something that a routine ECG may miss: a recording of what the heart was doing during the patient's symptoms.
 
-> "Our study indicates that the smartwatch has the potential to detect cardiac rhythms beyond AF."
 
 ## It Can Agree Surprisingly Well With a Clinical ECG
 
