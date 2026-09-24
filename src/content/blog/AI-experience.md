@@ -1,6 +1,6 @@
 ---
 title: "AI, Medical Evidence, and Uncertainty"
-description: "Personal reflections on AI, medical evidence, systematic reviews, and learning to navigate uncertainty."
+description: "Exploring AI, medical evidence, systematic reviews, and learning to navigate through uncertainity; personal reflection written for World Evidence-Based Healthcare Day."
 pubDate: 2026-09-24
 author: "Kabir"
 tags: ['ARTIFICIAL INTELLIGENCE', 'MEDICAL EVIDENCE', 'SYSTEMATIC REVIEWS']
