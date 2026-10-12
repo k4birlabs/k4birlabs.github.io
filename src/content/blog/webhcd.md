@@ -1,6 +1,6 @@
 ---
 title: "What 370 papers taught me about AI and oral cancer"
-description: "A personal reflection written for World Evidence-Based Healthcare Day, revisiting revisiting my bibliometric analysis one year later and reflecting on the gap between AI research in cancer and clinical implementation."
+description: "A personal reflection written for World Evidence-Based Healthcare Day, revisiting my bibliometric analysis one year later and reflecting on the gap between AI research in cancer and clinical implementation."
 pubDate: 2026-10-11
 author: "Kabir"
 tags: ['ARTIFICIAL INTELLIGENCE', 'CANCER DETECTION', 'RADIOMICS', 'PATHOMICS']
