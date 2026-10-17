@@ -60,3 +60,5 @@ Rumgay, H., Nethan, S. T., Shah, R., Vignat, J., Ayo-Yusuf, O., Chaturvedi, P., 
 World Cancer Research Fund International. (n.d.). *Mouth and oral cancer statistics*. [https://www.wcrf.org/preventing-cancer/cancer-statistics/mouth-and-oral-cancer-statistics/](https://www.wcrf.org/preventing-cancer/cancer-statistics/mouth-and-oral-cancer-statistics/)
 
 ## Read original article on
+WORLD EVIDENCE-BASED HEALTHCARE DAY 20 Oct 2026
+https://doi.org/10.70253/BURD7414 
