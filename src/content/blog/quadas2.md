@@ -50,7 +50,7 @@ For diagnostic accuracy studies, one of the established tools used for this purp
 
 ## My Experience Working with QUADAS-2
 
-I had the opportunity to collaborate on a systematic review investigating UroVysion FISH in of atypical urine cytology.
+I had the opportunity to collaborate on a systematic review investigating UroVysion FISH in atypical urine cytology.
 
 As part of this work, I participated in the risk-of-bias and applicability assessment of 19 diagnostic studies using QUADAS-2.
 
