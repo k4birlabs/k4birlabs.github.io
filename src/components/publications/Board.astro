@@ -1,0 +1,397 @@
+---
+import { papers, statusMeta, type PaperStatus } from '../../data/publications';
+
+interface Props {
+  /** Rows shown before "Show more". Omit to show every record. */
+  page?: number;
+  /** When set, the overflow control links here instead of expanding in place. */
+  moreHref?: string;
+}
+const { page, moreHref } = Astro.props;
+const PAGE = page ?? Infinity;
+
+const filterOrder: PaperStatus[] = ['pre-print', 'published', 'peer-reviewed', 'ongoing', 'acknowledgement-pending'];
+const statusCounts = filterOrder
+  .map((status) => ({ status, count: papers.filter((p) => p.status === status).length }))
+  .filter(({ count }) => count > 0);
+const total = papers.length;
+
+// Keep each record's original position as its index number.
+const indexed = papers.map((paper, i) => ({ paper, n: i + 1 }));
+const years = [...new Set(papers.map((p) => p.year))].sort((a, b) => b - a);
+const groups = years.map((year) => ({ year, items: indexed.filter(({ paper }) => paper.year === year) }));
+const pad = (n: number) => String(n).padStart(2, '0');
+// Rows visible before any interaction (also the no-JS state).
+const initiallyShown = new Set(groups.flatMap((g) => g.items).slice(0, PAGE).map(({ n }) => n));
+const hiddenGroups = new Set(groups.filter((g) => !g.items.some(({ n }) => initiallyShown.has(n))).map((g) => g.year));
+---
+
+  <div
+    class="grid gap-px border border-line bg-line lg:grid-cols-[minmax(17rem,22rem)_1fr]"
+    data-pub-panel
+    data-active="all"
+    data-page={Number.isFinite(PAGE) ? PAGE : "all"}
+    data-more-href={moreHref}
+  >
+    <!-- Index / filters -->
+    <aside class="bg-ink">
+      <div class="lg:sticky lg:top-16">
+        <div class="border-b border-line px-6 py-7">
+          <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-fg-3">Index</p>
+          <p class="mt-3 flex items-baseline gap-2">
+            <span class="text-6xl font-semibold tabular-nums tracking-[-0.04em] text-fg" data-pub-count>{total}</span>
+            <span class="font-mono text-[12px] text-fg-3">/ {total} records</span>
+          </p>
+
+          <!-- Composition bar -->
+          <div class="mt-6 flex h-2 w-full gap-[2px] overflow-hidden" aria-hidden="true">
+            {
+              statusCounts.map(({ status, count }, i) => (
+                <span
+                  class:list={['pub-seg h-full', statusMeta[status].dot]}
+                  style={`flex: ${count} 1 0%; --i: ${i}`}
+                  data-seg={status}
+                />
+              ))
+            }
+          </div>
+          <div class="mt-2 flex justify-between font-mono text-[10px] text-fg-3" aria-hidden="true">
+            <span>0</span>
+            <span>{total}</span>
+          </div>
+        </div>
+
+        <div role="toolbar" aria-label="Filter publications by status" class="flex flex-col py-2">
+          <button type="button" data-pub-filter="all" aria-pressed="true" class="pub-filter">
+            <span class="pub-filter-dot border border-fg-3" />
+            <span class="flex-1 text-left">All</span>
+            <span class="tabular-nums">{total}</span>
+          </button>
+          {
+            statusCounts.map(({ status, count }) => (
+              <button type="button" data-pub-filter={status} aria-pressed="false" class="pub-filter">
+                <span class:list={['pub-filter-dot', statusMeta[status].dot]} />
+                <span class="flex-1 text-left">{statusMeta[status].short}</span>
+                <span class="tabular-nums">{String(count).padStart(2, '0')}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </aside>
+
+    <!-- Records -->
+    <div class="flex min-w-0 flex-col bg-ink">
+      <!-- Search -->
+      <label class="relative flex items-center gap-3 border-b border-line px-5 py-3.5 sm:px-7">
+        <span class="sr-only">Search publications</span>
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" class="shrink-0 text-fg-3" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.75" />
+          <path d="M10.5 10.5L14 14" stroke-linecap="round" />
+        </svg>
+        <input
+          type="search"
+          data-pub-search
+          placeholder="Search title, venue or role"
+          autocomplete="off"
+          class="pub-search w-full bg-transparent font-mono text-[13px] text-fg placeholder:text-fg-3 focus:outline-none"
+        />
+        <span class="hidden shrink-0 font-mono text-[11px] text-fg-3 sm:inline" aria-live="polite" data-pub-shown>
+          {Math.min(PAGE, total)} of {total}
+        </span>
+      </label>
+
+      <div data-pub-list>
+        {
+          groups.map(({ year, items }) => (
+            <section data-pub-group aria-label={`${year}`} hidden={hiddenGroups.has(year)}>
+              <h3 class="pub-year sticky top-16 z-[1] flex items-center gap-3 border-b border-line bg-ink/95 px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-fg-3 backdrop-blur-sm sm:px-7">
+                <span class="text-fg">{year}</span>
+                <span class="h-px flex-1 bg-line" aria-hidden="true" />
+                <span data-pub-group-count>{items.length}</span>
+              </h3>
+              <ol>
+                {items.map(({ paper, n }) => {
+                  const meta = statusMeta[paper.status];
+                  const haystack = `${paper.title} ${paper.venue} ${paper.role}`.toLowerCase();
+                  return (
+                    <li
+                      data-pub-item
+                      hidden={!initiallyShown.has(n)}
+                      data-pub-status={paper.status}
+                      data-pub-text={haystack}
+                      class="pub-row relative grid grid-cols-[2.25rem_1fr] gap-x-4 border-b border-line px-5 py-5 sm:grid-cols-[3rem_1fr_auto] sm:gap-x-6 sm:px-7"
+                    >
+                      <span aria-hidden="true" class="pub-rail absolute inset-y-0 left-0 w-[2px]" />
+                      <span class="pt-0.5 font-mono text-[12px] tabular-nums text-fg-3">{pad(n)}</span>
+
+                      <div class="min-w-0">
+                        <h4 class="text-pretty text-[15px] font-medium leading-snug text-fg">
+                          {paper.href ? (
+                            <a
+                              href={paper.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="transition-colors hover:text-brand-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                            >
+                              {paper.title}
+                            </a>
+                          ) : (
+                            paper.title
+                          )}
+                        </h4>
+                        <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-fg-3">
+                          <span
+                            class:list={[
+                              'inline-flex items-center rounded-full border px-2 py-[1px] font-mono text-[10.5px] uppercase tracking-wide sm:hidden',
+                              meta.badge,
+                            ]}
+                          >
+                            {meta.short}
+                          </span>
+                          <span>{paper.venue}</span>
+                          <span class="text-fg-2">{paper.role}</span>
+                          {paper.doi && <span class="break-all font-mono text-[11.5px]">doi:{paper.doi}</span>}
+                          {paper.status === 'acknowledgement-pending' && <span>listing pending</span>}
+                        </div>
+                      </div>
+
+                      <div class="hidden flex-col items-end gap-3 sm:flex">
+                        <span
+                          class:list={[
+                            'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] uppercase tracking-wide',
+                            meta.badge,
+                          ]}
+                        >
+                          <span class:list={['h-1.5 w-1.5 rounded-full', meta.dot]} aria-hidden="true" />
+                          {meta.short}
+                        </span>
+                        {paper.href && (
+                          <a
+                            href={paper.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Open “${paper.title}”`}
+                            class="pub-open inline-flex h-7 w-7 items-center justify-center rounded-full border border-line text-fg-3 transition-colors hover:border-line-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-brand"
+                          >
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                              <path d="M3.5 8.5l5-5M4.5 3.5h4v4" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                          </a>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          ))
+        }
+      </div>
+
+      <p class="hidden px-7 py-14 text-center font-mono text-[13px] text-fg-3" data-pub-empty>No records match.</p>
+
+      <!-- Overflow: expand in place, or link to the full page -->
+      {moreHref ? (
+        <a
+          href={moreHref}
+          class="pub-more mt-auto flex w-full items-center justify-center gap-3 border-t border-line px-5 py-4 font-mono text-[12px] uppercase tracking-[0.18em] text-fg-2 transition-colors hover:bg-ink-2 hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+        >
+          View all {total} records <span aria-hidden="true">→</span>
+        </a>
+      ) : (
+        <button
+          type="button"
+          data-pub-more
+          class="pub-more mt-auto flex w-full items-center justify-center gap-3 px-5 py-4 font-mono text-[12px] uppercase tracking-[0.18em] text-fg-2 transition-colors hover:bg-ink-2 hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+          hidden
+        >
+          <span data-pub-more-label>Show more</span>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" class="pub-more-icon">
+            <path d="M3 4.5l3 3 3-3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      )}
+    </div>
+  </div>
+
+<style>
+  .pub-filter {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1.5rem;
+    border-left: 2px solid transparent;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--color-fg-3);
+    transition:
+      color 0.2s,
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+  .pub-filter:hover {
+    color: var(--color-fg);
+    background: var(--color-ink-2);
+  }
+  .pub-filter:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: -2px;
+  }
+  .pub-filter[aria-pressed='true'] {
+    color: var(--color-fg);
+    border-left-color: var(--color-brand);
+    background: rgb(var(--theme-glow-brand) / 0.08);
+  }
+  .pub-filter-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .pub-search::-webkit-search-cancel-button {
+    filter: grayscale(1);
+    opacity: 0.6;
+  }
+
+  /* Composition bar: highlights the active filter's segment. */
+  .pub-seg {
+    transform-origin: left;
+    transition: opacity 0.3s;
+  }
+  [data-pub-panel]:not([data-active='all']) .pub-seg {
+    opacity: 0.18;
+  }
+  [data-pub-panel][data-active='pre-print'] .pub-seg[data-seg='pre-print'],
+  [data-pub-panel][data-active='published'] .pub-seg[data-seg='published'],
+  [data-pub-panel][data-active='peer-reviewed'] .pub-seg[data-seg='peer-reviewed'],
+  [data-pub-panel][data-active='ongoing'] .pub-seg[data-seg='ongoing'],
+  [data-pub-panel][data-active='acknowledgement-pending'] .pub-seg[data-seg='acknowledgement-pending'] {
+    opacity: 1;
+  }
+
+  /* The board's one animation: segments fill in, left to right, on load.
+     Pure CSS so it can't get stuck waiting on a script. */
+  @media (prefers-reduced-motion: no-preference) {
+    .pub-seg {
+      animation: pub-seg-fill 0.8s var(--ease-out-soft) both;
+      animation-delay: calc(0.3s + var(--i) * 0.12s);
+    }
+  }
+  @keyframes pub-seg-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .pub-row {
+    transition: background-color 0.2s;
+  }
+  .pub-row:hover {
+    background: var(--color-ink-2);
+  }
+  .pub-rail {
+    background: var(--color-brand);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.3s var(--ease-out-soft);
+  }
+  .pub-row:hover .pub-rail {
+    transform: scaleY(1);
+  }
+  .pub-row:hover .pub-open {
+    border-color: var(--color-line-2);
+    color: var(--color-fg);
+  }
+
+  .pub-more[aria-expanded='true'] .pub-more-icon {
+    transform: rotate(180deg);
+  }
+</style>
+
+<script>
+  function initPubs() {
+    const panel = document.querySelector<HTMLElement>('[data-pub-panel]');
+    if (!panel || panel.dataset.pubReady) return;
+    panel.dataset.pubReady = 'true';
+
+    const PAGE = panel.dataset.page === 'all' ? Infinity : Number(panel.dataset.page) || 8;
+    const buttons = panel.querySelectorAll<HTMLButtonElement>('[data-pub-filter]');
+    const items = Array.from(panel.querySelectorAll<HTMLElement>('[data-pub-item]'));
+    const groups = Array.from(panel.querySelectorAll<HTMLElement>('[data-pub-group]'));
+    const search = panel.querySelector<HTMLInputElement>('[data-pub-search]');
+    const countEl = panel.querySelector('[data-pub-count]');
+    const shownEl = panel.querySelector('[data-pub-shown]');
+    const emptyEl = panel.querySelector<HTMLElement>('[data-pub-empty]');
+    const more = panel.querySelector<HTMLButtonElement>('[data-pub-more]');
+    const moreLabel = panel.querySelector('[data-pub-more-label]');
+
+    const state = { status: 'all', query: '', expanded: false };
+
+    const render = () => {
+      const q = state.query.trim().toLowerCase();
+      const matches = items.filter(
+        (el) =>
+          (state.status === 'all' || el.dataset.pubStatus === state.status) &&
+          (!q || (el.dataset.pubText ?? '').includes(q)),
+      );
+      // With a link target, the list stays a fixed preview; otherwise it expands in place.
+      const limit = state.expanded ? Infinity : PAGE;
+      items.forEach((el) => (el.hidden = true));
+      matches.forEach((el, i) => (el.hidden = i >= limit));
+
+      groups.forEach((g) => {
+        const visible = g.querySelectorAll('[data-pub-item]:not([hidden])').length;
+        const matched = matches.filter((el) => g.contains(el)).length;
+        g.hidden = visible === 0;
+        const c = g.querySelector('[data-pub-group-count]');
+        if (c) c.textContent = String(matched);
+      });
+
+      const shown = Math.min(matches.length, limit);
+      if (countEl) countEl.textContent = String(matches.length);
+      if (shownEl) shownEl.textContent = `${shown} of ${matches.length}`;
+      emptyEl?.classList.toggle('hidden', matches.length > 0);
+
+      if (more) {
+        const overflow = matches.length > PAGE;
+        more.hidden = !overflow;
+        more.setAttribute('aria-expanded', String(state.expanded));
+        if (moreLabel) moreLabel.textContent = state.expanded ? 'Show less' : `Show ${matches.length - PAGE} more`;
+      }
+      panel.dataset.active = state.status;
+    };
+
+    buttons.forEach((button) =>
+      button.addEventListener('click', () => {
+        state.status = button.dataset.pubFilter ?? 'all';
+        state.expanded = false;
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        render();
+      }),
+    );
+
+    search?.addEventListener('input', () => {
+      state.query = search.value;
+      state.expanded = false;
+      render();
+    });
+
+    more?.addEventListener('click', () => {
+      const collapsing = state.expanded;
+      state.expanded = !state.expanded;
+      render();
+      if (collapsing) panel.scrollIntoView({ block: 'start' });
+    });
+
+    render();
+  }
+
+  initPubs();
+  document.addEventListener('astro:page-load', initPubs);
+</script>

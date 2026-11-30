@@ -1,24 +1,132 @@
 ---
 import Button from '../Button.astro';
 import Container from '../Container.astro';
-import Glow from '../Glow.astro';
+import Corners from '../plates/Corners.astro';
+
+// Two node clusters (left and right) linked to the centre: signals flow inward
+// along each link, like two networks converging. 1200 × 500 viewBox.
+const W = 1200;
+const H = 500;
+const CX = W / 2;
+const CY = H / 2;
+const seed = [
+  [40, 80], [120, 180], [40, 270], [140, 350], [60, 440], [200, 110], [220, 260], [190, 420], [130, 30], [80, 330],
+];
+const left = seed.map(([x, y]) => ({ x, y }));
+const right = seed.map(([x, y]) => ({ x: W - x, y: H - y }));
+const link = (n: { x: number; y: number }, side: 1 | -1) => {
+  const ex = CX - side * 340; // end at the edge of the text block
+  const ey = CY + (n.y - CY) * 0.3;
+  const c1x = n.x + side * 120;
+  return `M${n.x} ${n.y} C${c1x} ${n.y} ${ex - side * 90} ${ey} ${ex} ${ey}`;
+};
+const links = [
+  ...left.map((n, i) => ({ d: link(n, 1), tone: i % 3 ? 'stroke-accent' : 'stroke-brand-bright', delay: (i * 0.37) % 2.4 })),
+  ...right.map((n, i) => ({ d: link(n, -1), tone: i % 3 ? 'stroke-brand-bright' : 'stroke-accent', delay: (i * 0.53) % 2.4 })),
+];
+// Short mesh edges inside each cluster.
+const mesh = (ns: { x: number; y: number }[]) =>
+  [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [1, 5], [5, 8], [1, 6], [6, 8], [6, 9], [3, 7], [7, 9], [6, 3]]
+    .map(([a, b]) => `M${ns[a].x} ${ns[a].y} L${ns[b].x} ${ns[b].y}`)
+    .join(' ');
+const meshPath = mesh(left) + ' ' + mesh(right);
 ---
 
-<section class="relative overflow-hidden border-t border-line">
-  <Glow class="left-1/2 top-1/2 h-[420px] w-[760px] -translate-x-1/2 -translate-y-1/2" />
+<section class="relative" aria-labelledby="cta-heading">
+  <Container size="wide">
+    <div class="cta-panel relative overflow-hidden border-x border-y border-line px-6 py-24 text-center sm:py-36">
+      <Corners />
 
-  <Container class="relative py-24 text-center sm:py-32">
-    <h2 class="mx-auto max-w-2xl text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
-      Let's <span class="text-gradient">collaborate</span>
-    </h2>
-    <p class="mx-auto mt-5 max-w-xl text-pretty text-lg leading-relaxed text-fg-2">
-      I'm open to research collaborations, clinical mentorship conversations, and speaking on
-      methods or medical education. The best way to reach me is through the blog or email.
-    </p>
+      <!-- Backdrop: two networks converging on the heading -->
+      <div aria-hidden="true" class="cta-grid pointer-events-none absolute inset-0" />
+      <svg
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 hidden h-full w-full sm:block"
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="xMidYMid meet"
+      >
+        <path d={meshPath} fill="none" class="stroke-line-2" stroke-width="1" />
+        {links.map((l) => (
+          <>
+            <path d={l.d} fill="none" class="stroke-line" stroke-width="1" />
+            <path d={l.d} fill="none" class:list={['cta-flow', l.tone]} stroke-width="1.5" stroke-linecap="round" style={`animation-delay: -${l.delay.toFixed(2)}s`} />
+          </>
+        ))}
+        {[...left, ...right].map((n, i) => (
+          <g>
+            <circle cx={n.x} cy={n.y} r="7" fill="none" class="stroke-line-2" stroke-width="1" />
+            <circle cx={n.x} cy={n.y} r="2.5" class={i % 3 ? 'fill-fg-3' : 'fill-brand-bright'} />
+          </g>
+        ))}
+      </svg>
+      <div aria-hidden="true" class="cta-fade pointer-events-none absolute inset-0" />
 
-    <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
-      <Button href="/blog/" size="lg">Read my writing</Button>
-      <Button href="mailto:kabirkhatiwada@protonmail.com" variant="secondary" size="lg">Get in touch</Button>
+      <div class="relative">
+        <p class="font-mono text-[12px] uppercase tracking-[0.2em] text-fg-3">§ 04</p>
+        <h2 id="cta-heading" class="mx-auto mt-4 max-w-3xl text-balance text-5xl font-semibold tracking-[-0.04em] sm:text-7xl">
+          Let's <span class="text-gradient">collaborate</span>
+        </h2>
+        <p class="mx-auto mt-6 max-w-xl text-pretty text-lg leading-relaxed text-fg-2">
+          I'm open to research collaborations, clinical mentorship conversations, and speaking on
+          methods or medical education. The best way to reach me is through the blog or email.
+        </p>
+
+        <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <Button href="/blog/" size="lg">Read my writing</Button>
+          <Button href="mailto:kabirkhatiwada@protonmail.com" variant="secondary" size="lg">Get in touch</Button>
+        </div>
+
+        <a
+          href="mailto:kabirkhatiwada@protonmail.com"
+          class="cta-mail mt-10 inline-flex items-center gap-3 border border-line bg-ink/80 px-4 py-2.5 font-mono text-[13px] text-fg-2 transition-colors hover:border-line-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        >
+          <span class="text-accent" aria-hidden="true">&gt;</span>
+          kabirkhatiwada@protonmail.com
+          <span class="cta-caret inline-block h-4 w-[7px] bg-accent" aria-hidden="true"></span>
+        </a>
+      </div>
     </div>
   </Container>
 </section>
+
+<style>
+  .cta-grid {
+    background-image:
+      linear-gradient(rgb(var(--grid-line) / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--grid-line) / 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    background-position: center;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+
+  /* Keeps the text legible over the trace. */
+  .cta-fade {
+    background: radial-gradient(ellipse 34% 42% at center, var(--color-ink) 45%, transparent 100%);
+  }
+
+  /* Signals: short dashes flowing from each node toward the centre. */
+  .cta-flow {
+    stroke-dasharray: 3 21;
+    opacity: 0;
+  }
+
+  .cta-caret {
+    opacity: 0.8;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cta-flow {
+      opacity: 0.75;
+      animation: cta-flow 2.4s linear infinite;
+    }
+  }
+
+  @keyframes cta-flow {
+    from {
+      stroke-dashoffset: 24;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

@@ -4,21 +4,27 @@ import Button from './Button.astro';
 import Container from './Container.astro';
 import Logo from './Logo.astro';
 
-const links = [{ label: 'Blog', href: '/blog/' }];
+const links = [
+  { label: 'Research', href: '/#research', key: 'R' },
+  { label: 'Publications', href: '/publications/', key: 'P' },
+  { label: 'Blog', href: '/blog/', key: 'B' },
+];
 const current = Astro.url.pathname;
 ---
 
 <header class="sticky top-0 z-50 border-b border-line bg-ink/70 backdrop-blur-xl" data-nav>
-  <Container>
+  <Container size="wide">
     <nav class="flex h-16 items-center justify-between" aria-label="Main">
       <div class="flex items-center gap-10">
         <Logo />
         <ul class="hidden items-center gap-7 md:flex">
           {
-            links.map(({ label, href }) => (
+            links.map(({ label, href, key }) => (
               <li>
                 <a
                   href={href}
+                  data-shortcut={key}
+                  aria-keyshortcuts={key}
                   aria-current={current.startsWith(href) ? 'page' : undefined}
                   class:list={[
                     'text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand',
@@ -26,6 +32,7 @@ const current = Astro.url.pathname;
                   ]}
                 >
                   {label}
+                  <span aria-hidden="true" class="ml-1 font-mono text-[11px] text-fg-3">[{key}]</span>
                 </a>
               </li>
             ))
@@ -82,7 +89,7 @@ const current = Astro.url.pathname;
     data-menu-panel
     class="invisible absolute inset-x-0 top-full -translate-y-1 border-b border-line bg-ink/95 opacity-0 backdrop-blur-xl transition-[opacity,transform,visibility] duration-200 ease-out data-open:visible data-open:translate-y-0 data-open:opacity-100 motion-reduce:transition-none md:hidden"
   >
-    <Container class="py-3">
+    <Container size="wide" class="py-3">
       <ul>
         {
           links.map(({ label, href }) => (
@@ -135,6 +142,23 @@ const current = Astro.url.pathname;
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') close();
+    });
+  }
+
+  // Single-key shortcuts for the nav links (R / P / B), ignored while typing.
+  if (!(window as any).__navShortcuts) {
+    (window as any).__navShortcuts = true;
+    document.addEventListener('keydown', (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+      const t = event.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const link = document.querySelector<HTMLAnchorElement>(
+        `[data-nav] a[data-shortcut="${event.key.toUpperCase()}"]`,
+      );
+      if (link) {
+        event.preventDefault();
+        link.click();
+      }
     });
   }
 </script>

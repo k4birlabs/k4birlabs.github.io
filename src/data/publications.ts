@@ -1,0 +1,210 @@
+// Single source of truth for the publications list (homepage hero stats + Publications section).
+
+export type PaperStatus = 'published' | 'pre-print' | 'peer-reviewed' | 'ongoing' | 'acknowledgement-pending';
+
+export interface Paper {
+  id: string;
+  title: string;
+  year: number;
+  venue: string;
+  role: string;
+  status: PaperStatus;
+  doi: string | null;
+  href: string | null;
+}
+
+export const statusMeta: Record<PaperStatus, { label: string; short: string; badge: string; dot: string }> = {
+  published: {
+    label: 'Published',
+    short: 'Published',
+    badge: 'border-brand/35 bg-brand/10 text-brand-bright',
+    dot: 'bg-brand-bright',
+  },
+  'pre-print': {
+    label: 'Pre-print',
+    short: 'Pre-print',
+    badge: 'border-accent/35 bg-accent/10 text-accent',
+    dot: 'bg-accent',
+  },
+  'peer-reviewed': {
+    label: 'Peer review',
+    short: 'Peer review',
+    badge: 'border-accent-bright/35 bg-accent/15 text-accent-bright',
+    dot: 'bg-accent-bright',
+  },
+  ongoing: {
+    label: 'In progress',
+    short: 'In progress',
+    badge: 'border-line-2 bg-panel-2 text-fg-2',
+    dot: 'bg-fg-2',
+  },
+  'acknowledgement-pending': {
+    label: 'Screening · acknowledgement pending',
+    short: 'Screening',
+    badge: 'border-line-2 bg-panel text-fg-3',
+    dot: 'bg-fg-3',
+  },
+};
+
+export const papers: Paper[] = [
+  {
+    id: 'preprint-1',
+    title: 'Artificial Intelligence, Radiomics and Pathomics in Oral Cancer: A bibliometric analysis of Dimensions Database',
+    year: 2026,
+    venue: 'Research Square',
+    role: 'First author',
+    status: 'pre-print',
+    doi: '10.21203/rs.3.rs-7893373/v1',
+    href: 'https://www.researchsquare.com/article/rs-7893373/v1',
+  },
+  {
+    id: 'published',
+    title: 'Incidence, Mortality, and Potential Prognostic Features of Immune Checkpoint Inhibitor-Associated Myocarditis: A Systematic Review and Meta-Analysis',
+    year: 2026,
+    venue: 'SN Comprehensive Clinical Medicine',
+    role: 'Author',
+    status: 'published',
+    doi: '10.1007/s42399-026-02702-3',
+    href: 'https://link.springer.com/article/10.1007/s42399-026-02702-3',
+  },
+  {
+    id: 'peer-review-1',
+    title: 'PET-CT for assessing mediastinal lymph node involvement in patients with suspected resectable non-small cell lung cancer',
+    year: 2026,
+    venue: 'Cochrane Database of Systematic Reviews',
+    role: 'Peer reviewer',
+    status: 'peer-reviewed',
+    doi: null,
+    href: null,
+  },
+  {
+    id: 'peer-review-2',
+    title: 'Incremental versus standard dialysis for people with kidney failure',
+    year: 2026,
+    venue: 'Cochrane Database of Systematic Reviews',
+    role: 'Peer reviewer',
+    status: 'peer-reviewed',
+    doi: null,
+    href: null,
+  },
+  {
+    id: 'peer-review-3',
+    title: 'Interventions to prevent oral cancer in people with oral leukoplakia',
+    year: 2026,
+    venue: 'Cochrane Database of Systematic Reviews',
+    role: 'Peer reviewer',
+    status: 'peer-reviewed',
+    doi: null,
+    href: null,
+  },
+  {
+    id: 'ongoing-1',
+    title: 'UroVysion FISH in atypical urine cytology-A systematic review',
+    year: 2026,
+    venue: 'Systematic Review in progress',
+    role: 'Critical appraisal',
+    status: 'ongoing',
+    doi: null,
+    href: null,
+  },
+  {
+    id: 'ongoing-2',
+    title: 'Does resistance training make a difference to the quality of life or heart health for older adults compared to aerobic exercise? A systematic review and meta-analysis from The People’s Review',
+    year: 2026,
+    venue: 'Systematic Review in progress',
+    role: 'Screener, Data extraction, and critical appraisal',
+    status: 'ongoing',
+    doi: null,
+    href: null,
+  },
+  {
+    id: 'ongoing-3',
+    title: 'Parental and Professional Barriers to AAC Implementation in India: A Scoping Review with U.S. Comparison',
+    year: 2026,
+    venue: 'Scoping Review in progress',
+    role: 'Screener, Full text review',
+    status: 'ongoing',
+    doi: null,
+    href: null,
+  },
+  {
+    id: 'ack-1',
+    title: 'Continuous glucose monitoring for T2DM',
+    year: 2026,
+    venue: 'Cochrane Crowd',
+    role: 'Paper-Screener',
+    status: 'acknowledgement-pending',
+    doi: null,
+    href: null,
+  },
+  {
+    id: 'ack-2',
+    title: 'Multi-domain interventions for the prevention of dementia and cognitive decline',
+    year: 2026,
+    venue: 'Cochrane Crowd',
+    role: 'Paper-Screener',
+    status: 'acknowledgement-pending',
+    doi: null,
+    href: null,
+  },
+  {
+    id: 'ack-3',
+    title: 'Psychological therapies for post-traumatic stress disorder in children and adolescents (top up)',
+    year: 2026,
+    venue: 'Cochrane Crowd',
+    role: 'Paper-Screener',
+    status: 'acknowledgement-pending',
+    doi: null,
+    href: null,
+  },
+  {
+    id: 'ack-4',
+    title: 'Psychotherapeutic treatments for depression in older adults',
+    year: 2026,
+    venue: 'Cochrane Crowd',
+    role: 'Paper-Screener',
+    status: 'acknowledgement-pending',
+    doi: null,
+    href: null,
+  },
+  {
+    id: 'ack-5',
+    title: 'Telerehabilitation services for stroke',
+    venue: 'Cochrane Crowd',
+    year: 2026,
+    role: 'Paper-Screener',
+    status: 'acknowledgement-pending',
+    doi: null,
+    href: null,
+  },
+  {
+    id: 'ack-6',
+    title: 'Weight management interventions for chronic low back pain',
+    year: 2026,
+    venue: 'Cochrane Crowd',
+    role: 'Paper-Screener',
+    status: 'acknowledgement-pending',
+    doi: null,
+    href: null,
+  },
+  {
+    id: 'ack-7',
+    title: 'The effect of internet use on mental health of young people',
+    year: 2026,
+    venue: 'GALENOS, Cochrane Crowd',
+    role: 'Paper-Screener',
+    status: 'acknowledgement-pending',
+    doi: null,
+    href: null,
+  },
+  {
+    id: 'ack-8',
+    title: 'Systematic review of prognostic models for predicting individualized risk of cervical cancer occurrence in screened women',
+    year: 2026,
+    venue: 'CEBMO',
+    role: 'Paper-Screener',
+    status: 'acknowledgement-pending',
+    doi: null,
+    href: null,
+  },
+];

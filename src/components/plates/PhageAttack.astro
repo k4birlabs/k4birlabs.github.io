@@ -1,0 +1,291 @@
+---
+// Stylised bacteriophage swarm — sci-fi, not anatomical. One 10 s CSS loop:
+// phages descend from every side, splay their fibres, contract and inject;
+// the bacterium fills with progeny, bulges and bursts, then the loop resets.
+// Motion is transform/opacity only; blur/glow is static.
+
+// ── One phage, drawn with its fibre tips landing at (0, 0), pointing up ──
+const R = 30;
+const hex = Array.from({ length: 6 }, (_, i) => {
+  const a = (Math.PI / 3) * i - Math.PI / 2;
+  return [+(R * Math.cos(a)).toFixed(1), +(R * Math.sin(a)).toFixed(1)] as const;
+});
+const headPath = 'M' + hex.map(([x, y]) => `${x} ${y}`).join(' L') + ' Z';
+const facets = `M${hex[0].join(' ')} L0 0 L${hex[2].join(' ')} M0 0 L${hex[4].join(' ')} M${hex[1].join(' ')} L${hex[4].join(' ')} M${hex[5].join(' ')} L${hex[2].join(' ')}`;
+// Local frame: baseplate at y = -36, sheath -104…-38, collar -114…-105, head centre -142.
+const fibreL = ['M0 -36 l-26 14 l-18 22', 'M0 -36 l-40 8 l-22 26'];
+const fibreR = ['M0 -36 l26 14 l18 22', 'M0 -36 l40 8 l22 26'];
+const dna = 'M0 -104 L0 -20 C0 8 22 14 10 34 S-24 50 6 64 S32 76 -4 88';
+
+// ── Bacterium: capsule, rotated −5° about its centre ──
+const B = { cx: 280, cy: 300, w: 390, h: 124 };
+const rot = (-5 * Math.PI) / 180;
+const place = (x: number, y: number) => {
+  const dx = x - B.cx;
+  const dy = y - B.cy;
+  return [B.cx + dx * Math.cos(rot) - dy * Math.sin(rot), B.cy + dx * Math.sin(rot) + dy * Math.cos(rot)];
+};
+const top = B.cy - B.h / 2;
+const bottom = B.cy + B.h / 2;
+const capR = B.h / 2;
+const capCx = B.cx + B.w / 2 - capR;
+
+// Landing sites: [x, y, angle of the surface normal in degrees, scale, delay]
+const sites = [
+  { at: place(150, top), deg: -5, s: 0.9, d: 0 },
+  { at: place(262, top), deg: -5, s: 1.05, d: 0.5 },
+  { at: place(372, top), deg: -5, s: 0.85, d: 1.1 },
+  {
+    at: place(capCx + capR * Math.cos(-0.7), B.cy + capR * Math.sin(-0.7)),
+    deg: (-0.7 * 180) / Math.PI + 90 - 5,
+    s: 0.8,
+    d: 1.6,
+  },
+  { at: place(210, bottom), deg: 175, s: 0.8, d: 0.8 },
+  { at: place(340, bottom), deg: 175, s: 0.9, d: 1.9 },
+].map((p) => ({
+  transform: `translate(${p.at[0].toFixed(1)} ${p.at[1].toFixed(1)}) rotate(${p.deg.toFixed(1)}) scale(${p.s})`,
+  d: p.d,
+}));
+
+// Progeny filling the cell
+const spawns = [
+  [-150, -14], [-110, 14], [-70, -20], [-36, 18], [0, -6], [36, 22], [70, -18], [104, 12], [140, -10], [-130, -36], [120, 34], [-10, 38],
+].map(([dx, dy], i) => {
+  const [x, y] = place(B.cx + dx, B.cy + dy);
+  return { x, y, d: 6.2 + i * 0.12 };
+});
+---
+
+<figure class="phage relative mx-auto w-full max-w-[40rem]" aria-label="Stylised animation of a swarm of bacteriophages landing on a bacterium, injecting DNA and bursting it">
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+    <div class="halo halo-a" />
+    <div class="halo halo-b" />
+  </div>
+
+  <svg viewBox="0 40 560 520" class="relative block h-auto w-full overflow-visible" aria-hidden="true">
+    <defs>
+      <filter id="ph-blur" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="7" />
+      </filter>
+      <linearGradient id="ph-body" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="rgb(var(--theme-glow-brand))" stop-opacity="0.35" />
+        <stop offset="1" stop-color="rgb(var(--theme-glow-accent))" stop-opacity="0.08" />
+      </linearGradient>
+      <linearGradient id="ph-head" x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0" stop-color="rgb(var(--theme-glow-accent))" stop-opacity="0.6" />
+        <stop offset="1" stop-color="rgb(var(--theme-glow-brand))" stop-opacity="0.15" />
+      </linearGradient>
+
+      <!-- Reusable phage (static parts) -->
+      <g id="ph-head-art">
+        <path d={headPath} fill="rgb(var(--theme-glow-accent))" filter="url(#ph-blur)" opacity="0.55" />
+        <path d={headPath} fill="url(#ph-head)" class="stroke-accent" stroke-width="1.75" stroke-linejoin="round" />
+        <path d={facets} fill="none" class="stroke-accent" stroke-width="0.75" opacity="0.7" />
+      </g>
+    </defs>
+
+    <!-- Bacterium -->
+    <g class="cell" style={`transform-origin: ${B.cx}px ${B.cy}px`}>
+      <g transform={`rotate(-5 ${B.cx} ${B.cy})`}>
+        <rect x={B.cx - B.w / 2} y={top} width={B.w} height={B.h} rx={capR} class="fill-brand" filter="url(#ph-blur)" opacity="0.4" />
+        <rect x={B.cx - B.w / 2} y={top} width={B.w} height={B.h} rx={capR} fill="url(#ph-body)" class="stroke-brand-bright" stroke-width="1.5" />
+        <rect x={B.cx - B.w / 2 + 12} y={top + 12} width={B.w - 24} height={B.h - 24} rx={capR - 12} fill="none" class="stroke-brand-bright" stroke-width="0.75" stroke-dasharray="2 6" opacity="0.6" />
+        <path d={`M${B.cx - 140} ${B.cy} c22 -28 52 28 82 0 s60 -28 92 0 s62 28 92 0`} fill="none" class="stroke-accent" stroke-width="1.25" opacity="0.5" />
+        <rect x={B.cx - B.w / 2} y={top} width={B.w} height={B.h} rx={capR} class="infect fill-accent" filter="url(#ph-blur)" />
+        <path class="flag" d={`M${B.cx + B.w / 2} ${B.cy} c18 -10 26 10 44 0 s26 -10 40 0`} fill="none" class:list={['stroke-brand-bright']} stroke-width="1.25" opacity="0.6" />
+        <path d={`M${B.cx - B.w / 2} ${B.cy + 10} c-16 8 -24 -10 -40 0 s-22 8 -34 0`} fill="none" class="stroke-brand-bright" stroke-width="1.25" opacity="0.45" />
+      </g>
+      {
+        spawns.map((p) => (
+          <path
+            class="spawn fill-accent stroke-accent"
+            style={`--d: ${p.d.toFixed(2)}s`}
+            d={`M${p.x.toFixed(1)} ${(p.y - 8).toFixed(1)} l7 4 v8 l-7 4 l-7 -4 v-8 z`}
+            fill-opacity="0.35"
+            stroke-width="1.25"
+          />
+        ))
+      }
+    </g>
+
+    <!-- Landing swarm -->
+    {
+      sites.map((site) => (
+        <g transform={site.transform}>
+          <g class="unit" style={`--d: ${site.d}s`}>
+            <g class="dna-grp">
+              <path d={dna} fill="none" class="dna-glow stroke-accent" stroke-width="7" stroke-linecap="round" />
+              <path d={dna} fill="none" class="dna stroke-accent" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 8" />
+            </g>
+            <g class="fibre fibre-l">
+              {fibreL.map((d) => <path d={d} fill="none" class="stroke-fg" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />)}
+            </g>
+            <g class="fibre fibre-r">
+              {fibreR.map((d) => <path d={d} fill="none" class="stroke-fg" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />)}
+            </g>
+            <rect x="-16" y="-39" width="32" height="7" rx="2" class="fill-ink stroke-fg" stroke-width="1.5" />
+            <g class="sheath">
+              <rect x="-10" y="-104" width="20" height="66" rx="3" class="fill-ink stroke-fg" stroke-width="1.5" />
+              {[0, 1, 2, 3, 4, 5, 6].map((k) => <path d={`M-10 ${-95 + k * 8} h20`} class="stroke-fg-3" stroke-width="1" />)}
+            </g>
+            <g class="head">
+              <use href="#ph-head-art" y="-142" />
+              <rect x="-14" y="-114" width="28" height="9" rx="2" class="fill-ink stroke-fg" stroke-width="1.5" />
+            </g>
+          </g>
+        </g>
+      ))
+    }
+  </svg>
+</figure>
+
+<style>
+  .halo {
+    position: absolute;
+    border-radius: 9999px;
+  }
+  .halo-a {
+    left: 10%;
+    top: 34%;
+    width: 80%;
+    height: 44%;
+    background: radial-gradient(closest-side, rgb(var(--theme-glow-brand) / 0.4), transparent);
+  }
+  .halo-b {
+    left: 30%;
+    top: 4%;
+    width: 40%;
+    height: 34%;
+    background: radial-gradient(closest-side, rgb(var(--theme-glow-accent) / 0.28), transparent);
+  }
+
+  /* Local-origin transforms: every animated group pivots on its own (0, 0). */
+  .unit,
+  .fibre,
+  .sheath,
+  .head {
+    transform-box: view-box;
+    transform-origin: 0 0;
+  }
+  .cell {
+    transform-box: view-box;
+  }
+  .spawn {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* ── Static frame (also reduced-motion): swarm landed, injecting ── */
+  .sheath { transform: scaleY(0.62) translateY(-24px); }
+  .head { transform: translateY(26px); }
+  .dna { opacity: 0.9; }
+  .dna-glow { opacity: 0.2; }
+  .infect { opacity: 0.18; }
+  .spawn { opacity: 0.8; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .unit,
+    .fibre-l,
+    .fibre-r,
+    .sheath,
+    .head,
+    .dna,
+    .dna-glow,
+    .infect,
+    .spawn,
+    .cell,
+    .halo-a {
+      animation-duration: 10s;
+      animation-iteration-count: infinite;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+      animation-fill-mode: both;
+      animation-delay: var(--d, 0s);
+    }
+    .unit { animation-name: ph-descend; }
+    .fibre-l { animation-name: ph-fibre-l; }
+    .fibre-r { animation-name: ph-fibre-r; }
+    .sheath { animation-name: ph-sheath; }
+    .head { animation-name: ph-head; }
+    .dna { animation-name: ph-dna; animation-timing-function: linear; }
+    .dna-glow { animation-name: ph-dna-glow; }
+    .infect { animation-name: ph-infect; }
+    .spawn { animation-name: ph-spawn; animation-delay: var(--d); }
+    .cell { animation-name: ph-burst; }
+    .halo-a { animation-name: ph-halo; }
+
+    /* Phage-local timeline is shifted by its --d; cell-wide timeline isn't. */
+    .infect,
+    .cell,
+    .halo-a {
+      animation-delay: 0s;
+    }
+  }
+
+  /* Each phage: descend (0–24%), land, hold, lift and fade (72–86%) */
+  @keyframes ph-descend {
+    0% { transform: translateY(-220px); opacity: 0; }
+    6% { opacity: 1; }
+    18% { transform: translateY(-18px); }
+    24%, 70% { transform: translateY(0); opacity: 1; }
+    84%, 100% { transform: translateY(-70px); opacity: 0; }
+  }
+  @keyframes ph-fibre-l {
+    0%, 20% { transform: rotate(52deg); }
+    28%, 70% { transform: rotate(0deg); }
+    84%, 100% { transform: rotate(44deg); }
+  }
+  @keyframes ph-fibre-r {
+    0%, 20% { transform: rotate(-52deg); }
+    28%, 70% { transform: rotate(0deg); }
+    84%, 100% { transform: rotate(-44deg); }
+  }
+  /* Sheath contracts toward the baseplate (30–37%), head drops with it */
+  @keyframes ph-sheath {
+    0%, 30% { transform: scaleY(1) translateY(0); }
+    37%, 70% { transform: scaleY(0.62) translateY(-24px); }
+    84%, 100% { transform: scaleY(1) translateY(0); }
+  }
+  @keyframes ph-head {
+    0%, 30% { transform: translateY(0); }
+    37%, 70% { transform: translateY(26px); }
+    84%, 100% { transform: translateY(0); }
+  }
+  @keyframes ph-dna {
+    0%, 34% { opacity: 0; stroke-dashoffset: 0; }
+    38% { opacity: 1; }
+    68% { opacity: 1; stroke-dashoffset: -140; }
+    74%, 100% { opacity: 0; stroke-dashoffset: -168; }
+  }
+  @keyframes ph-dna-glow {
+    0%, 36% { opacity: 0; }
+    44%, 66% { opacity: 0.25; }
+    74%, 100% { opacity: 0; }
+  }
+
+  /* Cell-wide: glow builds (40–84%), bulge + burst (84–92%), reset */
+  @keyframes ph-infect {
+    0%, 40% { opacity: 0; }
+    70% { opacity: 0.35; }
+    86% { opacity: 0.7; }
+    94%, 100% { opacity: 0; }
+  }
+  @keyframes ph-burst {
+    0%, 82% { transform: scale(1); opacity: 1; }
+    88% { transform: scale(1.06); opacity: 1; }
+    93% { transform: scale(1.12); opacity: 0; }
+    96% { transform: scale(0.96); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes ph-spawn {
+    0% { opacity: 0; transform: scale(0); }
+    10%, 22% { opacity: 1; transform: scale(1); }
+    30%, 100% { opacity: 0; transform: scale(1.6); }
+  }
+  @keyframes ph-halo {
+    0%, 50% { opacity: 0.6; }
+    86% { opacity: 1; }
+    94% { opacity: 0.4; }
+    100% { opacity: 0.6; }
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+// Vercel-style "+" registration marks at the four corners of a framed box.
+// Parent must be `relative`.
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+const spots = ['-left-[5px] -top-[5px]', '-right-[5px] -top-[5px]', '-left-[5px] -bottom-[5px]', '-right-[5px] -bottom-[5px]'];
+---
+
+{
+  spots.map((pos) => (
+    <svg
+      aria-hidden="true"
+      class:list={['pointer-events-none absolute z-10 h-[11px] w-[11px] text-fg-3', pos, className]}
+      viewBox="0 0 11 11"
+    >
+      <path d="M5.5 0v11M0 5.5h11" stroke="currentColor" stroke-width="1" />
+    </svg>
+  ))
+}

@@ -1,0 +1,515 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from '../components/Container.astro';
+import Corners from '../components/plates/Corners.astro';
+import { papers, statusMeta, type Paper, type PaperStatus } from '../data/publications';
+
+// Full publications archive. Built to scale to many entries: one section per
+// status, authored work as cards, everything else as dense rows; search, year
+// and sort apply across all sections at once.
+const order: PaperStatus[] = ['published', 'pre-print', 'peer-reviewed', 'ongoing', 'acknowledgement-pending'];
+const featured = new Set<PaperStatus>(['published', 'pre-print']);
+
+const total = papers.length;
+const indexed = papers.map((paper, i) => ({ paper, n: i + 1 }));
+const sections = order
+  .map((status) => ({
+    status,
+    meta: statusMeta[status],
+    items: indexed.filter(({ paper }) => paper.status === status).sort((a, b) => b.paper.year - a.paper.year || a.n - b.n),
+  }))
+  .filter((s) => s.items.length > 0);
+
+const years = [...new Set(papers.map((p) => p.year))].sort((a, b) => b - a);
+const perYear = years
+  .slice()
+  .reverse()
+  .map((year) => ({ year, count: papers.filter((p) => p.year === year).length }));
+const maxPerYear = Math.max(...perYear.map((y) => y.count));
+const pad = (n: number) => String(n).padStart(2, '0');
+const doiUrl = (doi: string) => `https://doi.org/${doi}`;
+const haystack = (p: Paper) => `${p.title} ${p.venue} ${p.role} ${p.doi ?? ''}`.toLowerCase();
+---
+
+<BaseLayout
+  title="Papers & contributions — Kabir"
+  description="A record of the manuscripts and scholarly work to which I contribute, spanning preprints, peer review, published articles, and ongoing projects awaiting formal acknowledgment or indexing."
+>
+  <Container size="wide">
+    <div class="relative border-x border-line" data-archive>
+      <Corners />
+
+      <!-- ── Header ─────────────────────────────────────────────── -->
+      <header class="archive-head relative overflow-hidden px-6 pb-14 pt-14 sm:px-12 sm:pt-20 lg:px-16 xl:px-20">
+        <div aria-hidden="true" class="archive-grid pointer-events-none absolute inset-0" />
+        <div class="relative">
+          <a href="/" class="font-mono text-[12px] uppercase tracking-[0.2em] text-fg-3 transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
+            <span aria-hidden="true">←</span> Home
+          </a>
+
+          <div class="mt-12 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+            <div>
+              <p class="font-mono text-[12px] uppercase tracking-[0.2em] text-fg-3">Publications</p>
+              <h1 class="mt-4 text-balance text-5xl font-semibold tracking-[-0.04em] sm:text-7xl sm:leading-[0.98]">
+                Papers & <span class="text-gradient">contributions</span>
+              </h1>
+              <p class="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-fg-2">
+                A record of the manuscripts and scholarly work to which I contribute, spanning preprints, peer review,
+                published articles, and ongoing projects awaiting formal acknowledgment or indexing.
+              </p>
+            </div>
+
+            {
+              perYear.length > 1 && (
+                <figure class="w-full max-w-sm" aria-label="Records per year">
+                  <div class="flex h-24 items-end gap-1.5">
+                    {perYear.map(({ year, count }) => (
+                      <div class="flex flex-1 flex-col items-center gap-1.5">
+                        <span class="font-mono text-[10px] tabular-nums text-fg-3">{count}</span>
+                        <span class="w-full rounded-sm bg-brand/70" style={`height: ${Math.max(6, (count / maxPerYear) * 64)}px`} />
+                      </div>
+                    ))}
+                  </div>
+                  <div class="mt-2 flex gap-1.5 border-t border-line pt-2">
+                    {perYear.map(({ year }) => (
+                      <span class="flex-1 text-center font-mono text-[10px] tabular-nums text-fg-3">{String(year).slice(-2)}</span>
+                    ))}
+                  </div>
+                </figure>
+              )
+            }
+          </div>
+
+          <!-- Stat tiles -->
+          <dl class="mt-14 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
+            <div class="flex flex-col gap-2 bg-ink p-5">
+              <dt class="order-2 font-mono text-[11px] uppercase tracking-[0.16em] text-fg-3">All records</dt>
+              <dd class="order-1 text-4xl font-semibold tabular-nums tracking-[-0.03em] text-fg">{total}</dd>
+            </div>
+            {
+              sections.map(({ status, meta, items }) => (
+                <div class="relative flex flex-col gap-2 bg-ink p-5">
+                  <dt class="order-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-fg-3">
+                    <span class:list={['h-2 w-2 rounded-[2px]', meta.dot]} aria-hidden="true" />
+                    {meta.short}
+                  </dt>
+                  <dd class="order-1 text-4xl font-semibold tabular-nums tracking-[-0.03em] text-fg">{items.length}</dd>
+                  <span aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[2px] bg-line">
+                    <span class:list={['stat-fill block h-full', meta.dot]} style={`width: ${(items.length / total) * 100}%`} />
+                  </span>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </header>
+
+      <!-- ── Toolbar (sticky) ───────────────────────────────────── -->
+      <div class="archive-toolbar z-20 sm:sticky sm:top-16 border-y border-line bg-ink/90 backdrop-blur-md">
+        <div class="flex flex-wrap items-center gap-3 px-6 py-3 sm:px-12 lg:px-16 xl:px-20">
+          <label class="relative flex min-w-0 flex-1 basis-64 items-center gap-3 border border-line bg-ink px-3.5 py-2 focus-within:border-line-2">
+            <span class="sr-only">Search publications</span>
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" class="shrink-0 text-fg-3" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.75" />
+              <path d="M10.5 10.5L14 14" stroke-linecap="round" />
+            </svg>
+            <input
+              type="search"
+              data-q
+              placeholder="Search title, venue, role or DOI"
+              autocomplete="off"
+              class="w-full bg-transparent font-mono text-[13px] text-fg placeholder:text-fg-3 focus:outline-none"
+            />
+          </label>
+
+          <label class="archive-select">
+            <span class="sr-only">Filter by year</span>
+            <select data-year>
+              <option value="all">All years</option>
+              {years.map((y) => <option value={y}>{y}</option>)}
+            </select>
+          </label>
+
+          <label class="archive-select">
+            <span class="sr-only">Sort</span>
+            <select data-sort>
+              <option value="new">Newest first</option>
+              <option value="old">Oldest first</option>
+              <option value="az">Title A–Z</option>
+            </select>
+          </label>
+
+          <span class="ml-auto font-mono text-[12px] tabular-nums text-fg-3" aria-live="polite">
+            <span class="text-fg" data-shown>{total}</span> / {total}
+          </span>
+        </div>
+      </div>
+
+      <!-- ── Body ───────────────────────────────────────────────── -->
+      <div class="grid grid-cols-1 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <!-- Section nav -->
+        <nav aria-label="Sections" class="min-w-0 border-line lg:border-r">
+          <ul class="archive-nav flex gap-2 overflow-x-auto px-6 py-4 sm:px-12 lg:sticky lg:top-[8.5rem] lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 lg:py-6">
+            {
+              sections.map(({ status, meta, items }) => (
+                <li class="shrink-0">
+                  <a
+                    href={`#sec-${status}`}
+                    class="archive-nav-link flex items-center gap-3 whitespace-nowrap border border-line px-3 py-1.5 font-mono text-[12px] text-fg-2 transition-colors hover:text-fg lg:border-0 lg:border-l-2 lg:border-transparent lg:px-8 lg:py-2.5"
+                    data-nav={status}
+                  >
+                    <span class:list={['h-2 w-2 shrink-0 rounded-[2px]', meta.dot]} aria-hidden="true" />
+                    <span class="flex-1">{meta.short}</span>
+                    <span class="tabular-nums text-fg-3" data-nav-count={status}>{pad(items.length)}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div class="min-w-0">
+          {
+            sections.map(({ status, meta, items }) => (
+              <details open id={`sec-${status}`} class="archive-sec group/sec scroll-mt-36 border-b border-line last:border-b-0" data-sec={status}>
+                <summary class="flex cursor-pointer list-none items-center gap-4 px-6 py-6 sm:px-10 lg:px-12 [&::-webkit-details-marker]:hidden">
+                  <span class:list={['h-2.5 w-2.5 shrink-0 rounded-[3px]', meta.dot]} aria-hidden="true" />
+                  <h2 class="text-xl font-semibold tracking-tight text-fg sm:text-2xl">{meta.short}</h2>
+                  <span class="font-mono text-[12px] tabular-nums text-fg-3" data-sec-count>{items.length}</span>
+                  <span class="h-px flex-1 bg-line" aria-hidden="true" />
+                  <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" class="sec-chevron shrink-0 text-fg-3 transition-transform" aria-hidden="true">
+                    <path d="M3 4.5l3 3 3-3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </summary>
+
+                {featured.has(status) ? (
+                  /* Authored work: full cards */
+                  <ol class="grid gap-4 px-6 pb-8 sm:px-10 lg:px-12 xl:grid-cols-2" data-list>
+                    {items.map(({ paper, n }) => (
+                      <li
+                        class="rec-card group relative flex flex-col border border-line bg-ink p-6 transition-colors hover:border-line-2 sm:p-7"
+                        data-rec
+                        data-year={paper.year}
+                        data-n={n}
+                        data-title={paper.title.toLowerCase()}
+                        data-text={haystack(paper)}
+                      >
+                        <span aria-hidden="true" class="rec-rail absolute inset-x-0 top-0 h-[2px]" />
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] uppercase tracking-[0.14em] text-fg-3">
+                          <span class="tabular-nums">№ {pad(n)}</span>
+                          <span class:list={['inline-flex items-center gap-1.5 rounded-full border px-2 py-[1px] tracking-wide', meta.badge]}>
+                            <span class:list={['h-1.5 w-1.5 rounded-full', meta.dot]} aria-hidden="true" />
+                            {meta.short}
+                          </span>
+                          <span class="tabular-nums">{paper.year}</span>
+                        </div>
+                        <h3 class="mt-5 text-pretty text-lg font-semibold leading-snug tracking-tight text-fg">
+                          {paper.href ? (
+                            <a href={paper.href} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-brand-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                              {paper.title}
+                            </a>
+                          ) : (
+                            paper.title
+                          )}
+                        </h3>
+                        <dl class="mt-5 grid grid-cols-[5rem_1fr] gap-x-4 gap-y-1.5 text-[13px]">
+                          <dt class="font-mono text-[11px] uppercase tracking-wider text-fg-3">Venue</dt>
+                          <dd class="text-fg-2">{paper.venue}</dd>
+                          <dt class="font-mono text-[11px] uppercase tracking-wider text-fg-3">Role</dt>
+                          <dd class="text-fg-2">{paper.role}</dd>
+                          {paper.doi && (
+                            <>
+                              <dt class="font-mono text-[11px] uppercase tracking-wider text-fg-3">DOI</dt>
+                              <dd class="break-all font-mono text-[12px] text-fg-2">
+                                <a href={doiUrl(paper.doi)} target="_blank" rel="noopener noreferrer" class="hover:text-fg">{paper.doi}</a>
+                              </dd>
+                            </>
+                          )}
+                        </dl>
+                        <div class="mt-auto flex flex-wrap gap-2 pt-6">
+                          {paper.href && (
+                            <a href={paper.href} target="_blank" rel="noopener noreferrer" class="rec-btn">
+                              Open
+                              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                <path d="M3.5 8.5l5-5M4.5 3.5h4v4" stroke-linecap="round" stroke-linejoin="round" />
+                              </svg>
+                            </a>
+                          )}
+                          {paper.doi && (
+                            <button type="button" class="rec-btn" data-copy={paper.doi} hidden>
+                              <span data-copy-label>Copy DOI</span>
+                            </button>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  /* Everything else: dense rows */
+                  <ol class="mx-6 mb-8 border border-line sm:mx-10 lg:mx-12" data-list>
+                    {items.map(({ paper, n }) => (
+                      <li
+                        class="rec-row grid grid-cols-[2.5rem_1fr] gap-x-4 border-b border-line px-4 py-3.5 last:border-b-0 sm:grid-cols-[3rem_1fr_minmax(0,14rem)_3.5rem] sm:items-baseline sm:px-5"
+                        data-rec
+                        data-year={paper.year}
+                        data-n={n}
+                        data-title={paper.title.toLowerCase()}
+                        data-text={haystack(paper)}
+                      >
+                        <span class="font-mono text-[11px] tabular-nums text-fg-3">{pad(n)}</span>
+                        <span class="min-w-0">
+                          <span class="block text-[14.5px] font-medium leading-snug text-fg">
+                            {paper.href ? (
+                              <a href={paper.href} target="_blank" rel="noopener noreferrer" class="hover:text-brand-bright">{paper.title}</a>
+                            ) : (
+                              paper.title
+                            )}
+                          </span>
+                          <span class="mt-1 block text-[12.5px] text-fg-3 sm:hidden">
+                            {paper.venue} · {paper.role} · {paper.year}
+                          </span>
+                        </span>
+                        <span class="hidden min-w-0 text-[12.5px] leading-snug text-fg-3 sm:block">
+                          {paper.venue}
+                          <span class="block text-fg-2">{paper.role}</span>
+                        </span>
+                        <span class="hidden text-right font-mono text-[12px] tabular-nums text-fg-3 sm:block">{paper.year}</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </details>
+            ))
+          }
+
+          <p class="hidden px-6 py-20 text-center font-mono text-[13px] text-fg-3 sm:px-12" data-empty>No records match.</p>
+        </div>
+      </div>
+    </div>
+  </Container>
+</BaseLayout>
+
+<style>
+  .archive-grid {
+    background-image:
+      linear-gradient(rgb(var(--grid-line) / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--grid-line) / 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at 85% 10%, black, transparent 60%);
+  }
+
+  .archive-select {
+    position: relative;
+    display: inline-flex;
+  }
+  .archive-select select {
+    appearance: none;
+    border: 1px solid var(--color-line);
+    background: var(--color-ink);
+    color: var(--color-fg-2);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 0.55rem 2rem 0.55rem 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .archive-select select:hover,
+  .archive-select select:focus-visible {
+    border-color: var(--color-line-2);
+    outline: none;
+    color: var(--color-fg);
+  }
+  .archive-select::after {
+    content: '';
+    position: absolute;
+    right: 0.8rem;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid var(--color-fg-3);
+    border-bottom: 1.5px solid var(--color-fg-3);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  .archive-nav {
+    scrollbar-width: none;
+  }
+  .archive-nav-link[aria-current='true'] {
+    color: var(--color-fg);
+    border-color: var(--color-brand);
+    background: rgb(var(--theme-glow-brand) / 0.08);
+  }
+  .archive-nav-link[data-empty] {
+    opacity: 0.4;
+  }
+
+  .archive-sec:not([open]) .sec-chevron {
+    transform: rotate(-90deg);
+  }
+  .archive-sec summary:hover h2 {
+    color: var(--color-fg-2);
+  }
+  .archive-sec summary:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: -2px;
+  }
+
+  .rec-rail {
+    background: var(--color-brand);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease-out-soft);
+  }
+  .rec-card:hover .rec-rail {
+    transform: scaleX(1);
+  }
+
+  .rec-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid var(--color-line);
+    padding: 0.35rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-fg-2);
+    transition:
+      border-color 0.2s,
+      color 0.2s;
+  }
+  .rec-btn:hover {
+    border-color: var(--color-line-2);
+    color: var(--color-fg);
+  }
+  .rec-btn:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  .rec-row {
+    transition: background-color 0.2s;
+  }
+  .rec-row:hover {
+    background: var(--color-ink-2);
+  }
+
+  /* One animation: stat bars fill on load. */
+  @media (prefers-reduced-motion: no-preference) {
+    .stat-fill {
+      transform-origin: left;
+      animation: stat-fill 0.9s var(--ease-out-soft) 0.2s both;
+    }
+  }
+  @keyframes stat-fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+</style>
+
+<script>
+  function initArchive() {
+    const root = document.querySelector<HTMLElement>('[data-archive]');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = 'true';
+
+    const q = root.querySelector<HTMLInputElement>('[data-q]');
+    const yearSel = root.querySelector<HTMLSelectElement>('[data-year]');
+    const sortSel = root.querySelector<HTMLSelectElement>('[data-sort]');
+    const shownEl = root.querySelector('[data-shown]');
+    const emptyEl = root.querySelector<HTMLElement>('[data-empty]');
+    const secs = Array.from(root.querySelectorAll<HTMLDetailsElement>('[data-sec]'));
+
+    const render = () => {
+      const query = (q?.value ?? '').trim().toLowerCase();
+      const year = yearSel?.value ?? 'all';
+      const sort = sortSel?.value ?? 'new';
+      let shown = 0;
+
+      secs.forEach((sec) => {
+        const list = sec.querySelector<HTMLElement>('[data-list]');
+        const recs = Array.from(sec.querySelectorAll<HTMLElement>('[data-rec]'));
+
+        recs.sort((a, b) => {
+          if (sort === 'az') return (a.dataset.title ?? '').localeCompare(b.dataset.title ?? '');
+          const dy = Number(a.dataset.year) - Number(b.dataset.year);
+          const dn = Number(a.dataset.n) - Number(b.dataset.n);
+          return sort === 'old' ? dy || dn : -dy || dn;
+        });
+        recs.forEach((r) => list?.appendChild(r));
+
+        let count = 0;
+        recs.forEach((r) => {
+          const ok = (year === 'all' || r.dataset.year === year) && (!query || (r.dataset.text ?? '').includes(query));
+          r.hidden = !ok;
+          if (ok) count += 1;
+        });
+        shown += count;
+
+        sec.hidden = count === 0;
+        const c = sec.querySelector('[data-sec-count]');
+        if (c) c.textContent = String(count);
+        const status = sec.dataset.sec ?? '';
+        const navCount = root.querySelector(`[data-nav-count="${status}"]`);
+        if (navCount) navCount.textContent = String(count).padStart(2, '0');
+        root.querySelector(`[data-nav="${status}"]`)?.toggleAttribute('data-empty', count === 0);
+      });
+
+      if (shownEl) shownEl.textContent = String(shown);
+      emptyEl?.classList.toggle('hidden', shown > 0);
+    };
+
+    q?.addEventListener('input', render);
+    yearSel?.addEventListener('change', render);
+    sortSel?.addEventListener('change', render);
+
+    // Open a collapsed section when its nav link is used.
+    root.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((a) =>
+      a.addEventListener('click', () => {
+        const sec = root.querySelector<HTMLDetailsElement>(`#sec-${a.dataset.nav}`);
+        if (sec) sec.open = true;
+      }),
+    );
+
+    // Highlight the section currently in view.
+    if ('IntersectionObserver' in window) {
+      const links = new Map(
+        Array.from(root.querySelectorAll<HTMLElement>('[data-nav]')).map((a) => [a.dataset.nav ?? '', a]),
+      );
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            links.forEach((l) => l.removeAttribute('aria-current'));
+            links.get((e.target as HTMLElement).dataset.sec ?? '')?.setAttribute('aria-current', 'true');
+          });
+        },
+        { rootMargin: '-30% 0px -60% 0px' },
+      );
+      secs.forEach((s) => io.observe(s));
+    }
+
+    // Copy DOI (only shown where the Clipboard API exists).
+    if (navigator.clipboard) {
+      root.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+        btn.hidden = false;
+        btn.addEventListener('click', async () => {
+          const label = btn.querySelector('[data-copy-label]');
+          try {
+            await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+            if (label) label.textContent = 'Copied';
+          } catch {
+            if (label) label.textContent = 'Copy failed';
+          }
+          setTimeout(() => label && (label.textContent = 'Copy DOI'), 1600);
+        });
+      });
+    }
+  }
+
+  initArchive();
+  document.addEventListener('astro:page-load', initArchive);
+</script>

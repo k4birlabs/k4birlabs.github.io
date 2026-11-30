@@ -1,10 +1,13 @@
 ---
 interface Props {
   class?: string;
+  /** `wide` is used by the framed homepage, nav and footer. */
+  size?: 'default' | 'wide';
 }
-const { class: className = '' } = Astro.props;
+const { class: className = '', size = 'default' } = Astro.props;
+const width = size === 'wide' ? 'max-w-[88rem] px-4 sm:px-6 lg:px-10' : 'max-w-6xl px-6 lg:px-8';
 ---
 
-<div class={`mx-auto w-full max-w-6xl px-6 lg:px-8 ${className}`}>
+<div class={`mx-auto w-full ${width} ${className}`}>
   <slot />
 </div>

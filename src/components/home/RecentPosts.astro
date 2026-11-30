@@ -1,0 +1,168 @@
+---
+import { getCollection } from 'astro:content';
+import Button from '../Button.astro';
+import Container from '../Container.astro';
+import Corners from '../plates/Corners.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3)
+  .map((post) => ({
+    post,
+    date: post.data.pubDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
+    minutes: Math.max(1, Math.round((post.body ?? '').split(/\s+/).filter(Boolean).length / 220)),
+  }));
+
+const [featured, ...rest] = posts;
+---
+
+{
+  featured && (
+    <section id="writing" class="scroll-mt-16" aria-labelledby="writing-heading">
+      <Container size="wide">
+        <div class="relative border-x border-t border-line px-6 py-20 sm:px-12 sm:py-28 lg:px-16 xl:px-20">
+          <Corners />
+          <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p class="font-mono text-[12px] uppercase tracking-[0.2em] text-fg-3">§ 03 — Blog</p>
+              <h2 id="writing-heading" class="mt-4 text-3xl font-semibold tracking-[-0.03em] sm:text-[2.6rem] sm:leading-[1.08]">
+                Recent writing
+              </h2>
+            </div>
+            <Button href="/blog/" variant="secondary" class="shrink-0 self-start sm:self-auto">
+              All posts <span aria-hidden="true">→</span>
+            </Button>
+          </div>
+
+          <div class="mt-14 grid gap-px border border-line bg-line lg:grid-cols-[1.35fr_1fr]">
+            <!-- Featured: latest post -->
+            <article class="post-tile group relative flex min-h-[22rem] flex-col overflow-hidden bg-ink p-7 sm:p-10">
+              <span aria-hidden="true" class="post-rail absolute inset-y-0 left-0 w-[2px]" />
+              <div aria-hidden="true" class="post-grid pointer-events-none absolute inset-0" />
+              <span aria-hidden="true" class="post-index pointer-events-none absolute hidden sm:block -right-2 -top-6 select-none font-semibold tabular-nums leading-none tracking-[-0.06em]">
+                01
+              </span>
+
+              <div class="relative flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] uppercase tracking-[0.18em] text-fg-3">
+                <span class="inline-flex items-center gap-2 text-accent">
+                  <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                  Latest
+                </span>
+                <time datetime={featured.post.data.pubDate.toISOString()}>{featured.date}</time>
+                <span aria-hidden="true">·</span>
+                <span>{featured.minutes} min read</span>
+              </div>
+
+              <h3 class="relative mt-auto max-w-2xl pt-16 text-balance text-2xl font-semibold leading-[1.15] tracking-[-0.025em] text-fg sm:text-[2rem]">
+                <a href={`/blog/${featured.post.id}/`} class="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
+                  <span class="absolute inset-0 z-10" aria-hidden="true" />
+                  {featured.post.data.title}
+                </a>
+              </h3>
+              <p class="relative mt-4 line-clamp-3 max-w-xl text-[15px] leading-relaxed text-fg-2">{featured.post.data.description}</p>
+
+              <div class="relative mt-7 flex flex-wrap items-center justify-between gap-4">
+                <ul class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-wider text-fg-3">
+                  {featured.post.data.tags.slice(0, 3).map((tag) => (
+                    <li>
+                      <span class="text-fg-3/60">#</span>
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+                <span aria-hidden="true" class="post-arrow inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-fg-2">
+                  <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3.5 8.5l5-5M4.5 3.5h4v4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </div>
+            </article>
+
+            <!-- Next two -->
+            <div class="grid gap-px bg-line">
+              {rest.map(({ post, date, minutes }, i) => (
+                <article class="post-tile group relative flex flex-col bg-ink p-7 sm:p-8">
+                  <span aria-hidden="true" class="post-rail absolute inset-y-0 left-0 w-[2px]" />
+                  <div class="flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.18em] text-fg-3">
+                    <span class="tabular-nums text-fg-2">{String(i + 2).padStart(2, '0')}</span>
+                    <span>
+                      <time datetime={post.data.pubDate.toISOString()}>{date}</time>
+                      <span aria-hidden="true"> · </span>
+                      {minutes} min
+                    </span>
+                  </div>
+                  <h3 class="mt-6 text-balance text-lg font-semibold leading-snug tracking-tight text-fg">
+                    <a href={`/blog/${post.id}/`} class="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
+                      <span class="absolute inset-0 z-10" aria-hidden="true" />
+                      {post.data.title}
+                    </a>
+                  </h3>
+                  <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-fg-2">{post.data.description}</p>
+                  <div class="mt-auto flex items-center justify-between gap-4 pt-6">
+                    {post.data.tags[0] && (
+                      <span class="font-mono text-[11px] uppercase tracking-wider text-fg-3">
+                        <span class="text-fg-3/60">#</span>
+                        {post.data.tags[0]}
+                      </span>
+                    )}
+                    <span aria-hidden="true" class="post-arrow ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full border border-line text-fg-2">
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M3.5 8.5l5-5M4.5 3.5h4v4" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Container>
+    </section>
+  )
+}
+
+<style>
+  .post-tile {
+    transition: background-color 0.25s;
+  }
+  .post-tile:hover {
+    background: var(--color-ink-2);
+  }
+
+  .post-rail {
+    background: var(--color-brand);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.35s var(--ease-out-soft);
+  }
+  .post-tile:hover .post-rail {
+    transform: scaleY(1);
+  }
+
+  .post-arrow {
+    transition:
+      transform 0.3s var(--ease-out-soft),
+      border-color 0.2s,
+      color 0.2s;
+  }
+  .post-tile:hover .post-arrow {
+    transform: translate(2px, -2px);
+    border-color: var(--color-brand);
+    color: var(--color-fg);
+  }
+
+  /* Giant outline numeral behind the featured post. */
+  .post-index {
+    font-size: clamp(9rem, 18vw, 15rem);
+    color: transparent;
+    -webkit-text-stroke: 1px var(--color-line-2);
+  }
+
+  .post-grid {
+    background-image:
+      linear-gradient(rgb(var(--grid-line) / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--grid-line) / 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: linear-gradient(to bottom, black, transparent 80%);
+  }
+</style>

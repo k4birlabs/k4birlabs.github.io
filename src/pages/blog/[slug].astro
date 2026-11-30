@@ -2,9 +2,8 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Container from '../../components/Container.astro';
-import Glow from '../../components/Glow.astro';
+import Corners from '../../components/plates/Corners.astro';
 import Avatar from '../../components/blog/Avatar.astro';
-import TagPill from '../../components/blog/TagPill.astro';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
@@ -15,14 +14,15 @@ export async function getStaticPaths() {
     params: { slug: post.id },
     props: {
       post,
+      n: i + 1,
       newer: posts[i - 1] ?? null,
       older: posts[i + 1] ?? null,
     },
   }));
 }
 
-const { post, newer, older } = Astro.props;
-const { Content } = await render(post);
+const { post, n, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
 const { title, description, pubDate, author, authorRole, tags } = post.data;
 
 const formattedDate = pubDate.toLocaleDateString('en-US', {
@@ -34,100 +34,309 @@ const formattedDate = pubDate.toLocaleDateString('en-US', {
 
 const words = post.body?.split(/\s+/).filter(Boolean).length ?? 0;
 const readingTime = Math.max(1, Math.round(words / 220));
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const sectionCount = headings.filter((h) => h.depth === 2).length;
 ---
 
 <BaseLayout title={`${title} — Kabir Blog`} description={description}>
-  <article class="relative overflow-hidden">
-    <Glow class="left-1/2 top-[-260px] h-[420px] w-[720px] -translate-x-1/2 opacity-70" />
+  <div aria-hidden="true" class="read-progress pointer-events-none fixed inset-x-0 top-16 z-40 h-[2px] origin-left bg-brand" />
 
-    <Container class="relative pb-20 pt-12 sm:pb-28 sm:pt-16">
-      <div class="mx-auto max-w-2xl">
-        <a
-          href="/blog/"
-          class="group inline-flex items-center gap-1.5 text-sm text-fg-2 transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
-        >
-          <span aria-hidden="true" class="transition-transform duration-200 group-hover:-translate-x-0.5"
-            >←</span
+  <Container size="wide">
+    <article class="relative border-x border-line" data-post-page>
+      <Corners />
+
+      <!-- ── Header ─────────────────────────────────────────── -->
+      <header class="relative overflow-hidden px-6 pb-12 pt-12 sm:px-12 sm:pt-16 lg:px-16 xl:px-20">
+        <div aria-hidden="true" class="post-head-grid pointer-events-none absolute inset-0" />
+        <div class="relative">
+          <a
+            href="/blog/"
+            class="group inline-flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.2em] text-fg-3 transition-colors hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
           >
-          Back to blog
-        </a>
+            <span aria-hidden="true" class="transition-transform duration-200 group-hover:-translate-x-0.5">←</span>
+            Back to blog
+          </a>
 
-        <header class="mt-8">
-          {
-            tags.length > 0 && (
-              <div class="flex flex-wrap items-center gap-2">
-                {tags.map((tag) => (
-                  <TagPill>{tag}</TagPill>
-                ))}
+          <p class="mt-12 font-mono text-[12px] uppercase tracking-[0.2em] text-fg-3">
+            Blog <span class="text-fg-3/60">/</span> № {String(n).padStart(2, '0')}
+          </p>
+          <h1 class="mt-5 max-w-5xl text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">
+            {title}
+          </h1>
+          <p class="mt-6 max-w-3xl text-pretty text-lg leading-relaxed text-fg-2 sm:text-xl">{description}</p>
+
+          <dl class="mt-12 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4">
+            <div class="flex items-center gap-3 bg-ink px-5 py-4">
+              <Avatar name={author} size="md" />
+              <div class="min-w-0">
+                <dt class="sr-only">Author</dt>
+                <dd class="truncate text-[14px] font-medium text-fg">{author}</dd>
+                {authorRole && <dd class="truncate text-[12px] text-fg-3">{authorRole}</dd>}
               </div>
+            </div>
+            <div class="flex flex-col gap-1 bg-ink px-5 py-4">
+              <dt class="order-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-fg-3">Published</dt>
+              <dd class="order-1 text-[15px] font-medium text-fg">
+                <time datetime={pubDate.toISOString()}>{formattedDate}</time>
+              </dd>
+            </div>
+            <div class="flex flex-col gap-1 bg-ink px-5 py-4">
+              <dt class="order-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-fg-3">Reading time</dt>
+              <dd class="order-1 text-[15px] font-medium tabular-nums text-fg">{readingTime} min</dd>
+            </div>
+            <div class="flex flex-col gap-1 bg-ink px-5 py-4">
+              <dt class="order-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-fg-3">Sections</dt>
+              <dd class="order-1 text-[15px] font-medium tabular-nums text-fg">{sectionCount || '—'}</dd>
+            </div>
+          </dl>
+        </div>
+      </header>
+
+      <!-- ── Body ───────────────────────────────────────────── -->
+      <div class="grid grid-cols-1 border-t border-line xl:grid-cols-[14rem_minmax(0,1fr)_16rem]">
+        <!-- Left rail: tags + actions -->
+        <aside class="hidden border-r border-line xl:block">
+          <div class="sticky top-24 flex flex-col gap-8 px-8 py-12">
+            {
+              tags.length > 0 && (
+                <div>
+                  <p class="font-mono text-[10.5px] uppercase tracking-[0.18em] text-fg-3">Tags</p>
+                  <ul class="mt-3 flex flex-col gap-1.5 font-mono text-[12px] uppercase tracking-wider text-fg-2">
+                    {tags.map((tag) => (
+                      <li>
+                        <a href={`/blog/?topic=${encodeURIComponent(tag.toLowerCase())}`} class="transition-colors hover:text-fg">
+                          <span class="text-fg-3/60">#</span>
+                          {tag}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            }
+            <div class="flex flex-col gap-2">
+              <button type="button" class="post-btn" data-copy-link hidden>
+                <span data-copy-label>Copy link</span>
+              </button>
+              <a href="/blog/" class="post-btn">All posts</a>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Article -->
+        <div class="min-w-0 px-6 py-12 sm:px-12 lg:px-16 xl:px-14 2xl:px-20">
+          {
+            toc.length > 0 && (
+              <details class="toc-mobile mb-10 border border-line xl:hidden">
+                <summary class="flex cursor-pointer list-none items-center justify-between px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.18em] text-fg-2 [&::-webkit-details-marker]:hidden">
+                  On this page
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" class="toc-chevron transition-transform" aria-hidden="true">
+                    <path d="M3 4.5l3 3 3-3" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </summary>
+                <ol class="border-t border-line px-5 py-3">
+                  {toc.map((h) => (
+                    <li class:list={[h.depth === 3 && 'pl-4']}>
+                      <a href={`#${h.slug}`} class="block py-1.5 text-[14px] text-fg-2 hover:text-fg">{h.text}</a>
+                    </li>
+                  ))}
+                </ol>
+              </details>
             )
           }
 
-          <h1 class="mt-5 text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-            {title}
-          </h1>
-
-          <p class="mt-4 text-pretty text-lg leading-relaxed text-fg-2">{description}</p>
-
-          <div
-            class="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-y border-line py-4"
-          >
-            <div class="flex items-center gap-3">
-              <Avatar name={author} size="md" />
-              <div class="text-[13px] leading-tight">
-                <p class="font-medium text-fg">{author}</p>
-                {authorRole && <p class="mt-0.5 text-fg-3">{authorRole}</p>}
-              </div>
-            </div>
-            <p class="text-[13px] text-fg-3">
-              <time datetime={pubDate.toISOString()}>{formattedDate}</time>
-              <span aria-hidden="true"> · </span>{readingTime} min read
-            </p>
+          <div class="prose mx-auto max-w-[46rem]">
+            <Content />
           </div>
-        </header>
 
-        <div class="prose mt-10">
-          <Content />
+          {
+            tags.length > 0 && (
+              <ul class="mx-auto mt-14 flex max-w-[46rem] flex-wrap gap-x-4 gap-y-1.5 border-t border-line pt-6 font-mono text-[11px] uppercase tracking-wider text-fg-3 xl:hidden">
+                {tags.map((tag) => (
+                  <li>
+                    <a href={`/blog/?topic=${encodeURIComponent(tag.toLowerCase())}`} class="hover:text-fg">
+                      <span class="text-fg-3/60">#</span>
+                      {tag}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
         </div>
 
-        {
-          (older || newer) && (
-            <nav aria-label="More posts" class="mt-16 grid gap-4 border-t border-line pt-10 sm:grid-cols-2">
-              {older ? (
-                <a
-                  href={`/blog/${older.id}/`}
-                  class="group rounded-xl border border-line bg-panel p-5 transition-colors duration-200 hover:border-line-2 hover:bg-panel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                >
-                  <p class="font-mono text-[11px] uppercase tracking-widest text-fg-3">
-                    <span aria-hidden="true">←</span> Older
-                  </p>
-                  <p class="mt-2.5 text-balance text-sm font-medium leading-snug text-fg-2 transition-colors group-hover:text-fg">
-                    {older.data.title}
-                  </p>
-                </a>
-              ) : (
-                <span class="hidden sm:block" aria-hidden="true" />
-              )}
-              {newer && (
-                <a
-                  href={`/blog/${newer.id}/`}
-                  class="group rounded-xl border border-line bg-panel p-5 text-right transition-colors duration-200 hover:border-line-2 hover:bg-panel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                >
-                  <p class="font-mono text-[11px] uppercase tracking-widest text-fg-3">
-                    Newer <span aria-hidden="true">→</span>
-                  </p>
-                  <p class="mt-2.5 text-balance text-sm font-medium leading-snug text-fg-2 transition-colors group-hover:text-fg">
-                    {newer.data.title}
-                  </p>
-                </a>
-              )}
-            </nav>
-          )
-        }
+        <!-- Right rail: contents -->
+        <aside class="hidden border-l border-line xl:block">
+          {
+            toc.length > 0 && (
+              <nav aria-label="On this page" class="sticky top-24 px-8 py-12">
+                <p class="font-mono text-[10.5px] uppercase tracking-[0.18em] text-fg-3">On this page</p>
+                <ol class="mt-4 flex flex-col border-l border-line">
+                  {toc.map((h) => (
+                    <li>
+                      <a
+                        href={`#${h.slug}`}
+                        data-toc={h.slug}
+                        class:list={[
+                          'toc-link -ml-px block border-l border-transparent py-1.5 text-[13px] leading-snug text-fg-3 transition-colors hover:text-fg',
+                          h.depth === 3 ? 'pl-7' : 'pl-4',
+                        ]}
+                      >
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )
+          }
+        </aside>
       </div>
-    </Container>
-  </article>
+
+      <!-- ── Older / newer ──────────────────────────────────── -->
+      {
+        (older || newer) && (
+          <nav aria-label="More posts" class="grid grid-cols-1 gap-px border-t border-line bg-line sm:grid-cols-2">
+            {older ? (
+              <a href={`/blog/${older.id}/`} class="pager-tile group bg-ink px-6 py-10 sm:px-12 lg:px-16 xl:px-20">
+                <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-fg-3">
+                  <span aria-hidden="true" class="inline-block transition-transform group-hover:-translate-x-1">←</span> Older
+                </p>
+                <p class="mt-4 max-w-md text-balance text-lg font-semibold leading-snug tracking-tight text-fg-2 transition-colors group-hover:text-fg">
+                  {older.data.title}
+                </p>
+              </a>
+            ) : (
+              <span class="hidden bg-ink sm:block" aria-hidden="true" />
+            )}
+            {newer ? (
+              <a href={`/blog/${newer.id}/`} class="pager-tile group flex flex-col items-end bg-ink px-6 py-10 text-right sm:px-12 lg:px-16 xl:px-20">
+                <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-fg-3">
+                  Newer <span aria-hidden="true" class="inline-block transition-transform group-hover:translate-x-1">→</span>
+                </p>
+                <p class="mt-4 max-w-md text-balance text-lg font-semibold leading-snug tracking-tight text-fg-2 transition-colors group-hover:text-fg">
+                  {newer.data.title}
+                </p>
+              </a>
+            ) : (
+              <span class="hidden bg-ink sm:block" aria-hidden="true" />
+            )}
+          </nav>
+        )
+      }
+    </article>
+  </Container>
 </BaseLayout>
+
+<style>
+  .post-head-grid {
+    background-image:
+      linear-gradient(rgb(var(--grid-line) / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--grid-line) / 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at 85% 10%, black, transparent 60%);
+  }
+
+  /* Reading progress: CSS scroll-driven animation where supported;
+     elsewhere the bar simply stays hidden. */
+  .read-progress {
+    transform: scaleX(0);
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .read-progress {
+        animation: read-progress linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+  @keyframes read-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .post-btn {
+    display: inline-flex;
+    justify-content: center;
+    border: 1px solid var(--color-line);
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-fg-2);
+    transition:
+      border-color 0.2s,
+      color 0.2s;
+  }
+  .post-btn:hover {
+    border-color: var(--color-line-2);
+    color: var(--color-fg);
+  }
+
+  .toc-link[aria-current='true'] {
+    border-color: var(--color-brand);
+    color: var(--color-fg);
+  }
+  .toc-mobile[open] .toc-chevron {
+    transform: rotate(180deg);
+  }
+
+  .pager-tile {
+    transition: background-color 0.25s;
+  }
+  .pager-tile:hover {
+    background: var(--color-ink-2);
+  }
+</style>
+
+<script>
+  function initPostPage() {
+    const root = document.querySelector<HTMLElement>('[data-post-page]');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = 'true';
+
+    // Copy link
+    const btn = root.querySelector<HTMLButtonElement>('[data-copy-link]');
+    if (btn && navigator.clipboard) {
+      btn.hidden = false;
+      const label = btn.querySelector('[data-copy-label]');
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(location.href.split('#')[0]);
+          if (label) label.textContent = 'Copied';
+        } catch {
+          if (label) label.textContent = 'Copy failed';
+        }
+        setTimeout(() => label && (label.textContent = 'Copy link'), 1600);
+      });
+    }
+
+    // Highlight the heading currently being read in the contents rail.
+    const links = new Map(
+      Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-toc]')).map((a) => [a.dataset.toc ?? '', a]),
+    );
+    if (!links.size || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          links.forEach((l) => l.removeAttribute('aria-current'));
+          links.get(e.target.id)?.setAttribute('aria-current', 'true');
+        });
+      },
+      { rootMargin: '-15% 0px -70% 0px' },
+    );
+    links.forEach((_, id) => {
+      const h = document.getElementById(id);
+      if (h) io.observe(h);
+    });
+  }
+
+  initPostPage();
+  document.addEventListener('astro:page-load', initPostPage);
+</script>
 
 <style is:global>
   /* ───────────────────────────────────────────────────────────
@@ -138,8 +347,14 @@ const readingTime = Math.max(1, Math.round(words / 220));
 
   .prose {
     color: var(--color-fg-2);
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
     line-height: 1.8;
+    overflow-wrap: break-word;
+  }
+
+  /* Long URLs in references must not push the page sideways. */
+  .prose a {
+    overflow-wrap: anywhere;
   }
 
   .prose > * + * {
@@ -152,17 +367,26 @@ const readingTime = Math.max(1, Math.round(words / 220));
     font-weight: 600;
     letter-spacing: -0.015em;
     text-wrap: balance;
-    scroll-margin-top: 5rem;
+    scroll-margin-top: 6rem;
   }
 
   .prose h2 {
-    font-size: 1.375rem;
-    line-height: 1.35;
-    margin-top: 2.25em;
+    font-size: 1.75rem;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    margin-top: 2.4em;
+    padding-top: 1.2em;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .prose > h2:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
   }
 
   .prose h3 {
-    font-size: 1.125rem;
+    font-size: 1.25rem;
     line-height: 1.4;
     margin-top: 1.75em;
   }
@@ -270,8 +494,23 @@ const readingTime = Math.max(1, Math.round(words / 220));
     margin-bottom: 2.5em;
   }
 
-  /* Tables */
+  /* Inline charts/diagrams in posts scale down with the column. */
+  .prose svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .prose img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-line);
+  }
+
+  /* Tables: scroll sideways instead of squeezing on small screens */
   .prose table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
     width: 100%;
     border-collapse: collapse;
     font-size: 0.9375rem;
