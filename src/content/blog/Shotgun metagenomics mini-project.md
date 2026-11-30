@@ -1,6 +1,6 @@
 ---
 title: "From Sequencing Reads to Microbial Profiles: A Practical Shotgun Metagenomics Mini-Project"
-description: "A personal learning project that takes raw shotgun metagenomic reads from an ATCC mock community (SRR8359173) through quality control, Kraken2, Bracken, and visualization to build a taxonomic profile."
+description: "A personal learning project that takes raw shotgun metagenomic reads from an ATCC mock community (SRR8359173) through quality control, Kraken2, Bracken, and visualization to build a taxonomic profile. "
 pubDate: 2026-11-30
 author: "Kabir"
 tags: ['METAGENOMICS', 'SHOTGUN METAGENOMICS', 'KRAKEN2', 'BRACKEN', 'BV-BRC', 'ATCC MSA-1003']
