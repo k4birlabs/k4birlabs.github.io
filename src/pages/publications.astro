@@ -424,7 +424,7 @@ const haystack = (p: Paper) => `${p.title} ${p.venue} ${p.role} ${p.doi ?? ''}`.
     const secs = Array.from(root.querySelectorAll<HTMLDetailsElement>('[data-sec]'));
 
     const render = () => {
-      const query = (q?.value ?? '').trim().toLowerCase();
+      const terms = (q?.value ?? '').trim().toLowerCase().split(/\s+/).filter(Boolean);
       const year = yearSel?.value ?? 'all';
       const sort = sortSel?.value ?? 'new';
       let shown = 0;
@@ -443,7 +443,8 @@ const haystack = (p: Paper) => `${p.title} ${p.venue} ${p.role} ${p.doi ?? ''}`.
 
         let count = 0;
         recs.forEach((r) => {
-          const ok = (year === 'all' || r.dataset.year === year) && (!query || (r.dataset.text ?? '').includes(query));
+          const text = r.dataset.text ?? '';
+          const ok = (year === 'all' || r.dataset.year === year) && terms.every((term) => text.includes(term));
           r.hidden = !ok;
           if (ok) count += 1;
         });
